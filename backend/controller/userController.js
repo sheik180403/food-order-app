@@ -1,7 +1,9 @@
-const Otp = require("../models/otp");
 const User = require("../models/user");
+const Otp = require("../models/otp");
+const bcrypt = require("bcrypt");
 
 exports.signIn = async (req, res, next) => {
+  console.log(req.body.email);
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
@@ -20,16 +22,6 @@ exports.signIn = async (req, res, next) => {
       err.statusCode = 401;
       throw err;
     }
-
-    // const token = jwt.sign(
-    //   {
-    //     userId: user._id,
-    //     email: user.email,
-    //     role: user.role,
-    //   },
-    //   "tristatetempkey",
-    //   { expiresIn: "5d" }
-    // );
 
     await Otp.deleteOne({ email });
 
