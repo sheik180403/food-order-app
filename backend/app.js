@@ -1,11 +1,15 @@
 const express = require("express");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
+const userRoutes = require("./routes/userRoutes");
 const app = express();
 
 dotenv.config();
 
 app.use(express.json());
+
+// routes
+app.use("/api/auth", userRoutes);
 
 const PORT = process.env.PORT || 3000;
 
