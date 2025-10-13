@@ -1,6 +1,8 @@
 const User = require("../models/user");
 const Otp = require("../models/otp");
 const bcrypt = require("bcrypt");
+const { validationResult } = require("express-validator");
+const jwt = require("jsonwebtoken");
 
 exports.signIn = async (req, res, next) => {
   console.log(req.body.email);
@@ -42,6 +44,7 @@ exports.signIn = async (req, res, next) => {
     const savedOtp = await otp.save();
 
     res.status(201).json({
+      message: "success",
       userId: user._id,
       email,
     });
@@ -51,5 +54,73 @@ exports.signIn = async (req, res, next) => {
     }
 
     next(err);
+  }
+};
+
+exports.mailVerfication = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+
+    // handling validation
+    if (!errors.isEmpty) {
+      const err = new Error("validation failed");
+      err.statusCode = 422;
+      err.msg = errors.array().map((error) => ({
+        value: error.value,
+        msg: error.msg,
+        path: error.path,
+      }));
+      throw err;
+    }
+
+    const { email, otp } = req.body;
+
+    const otpDoc = await Otp.findOne({ email });
+
+    if (!otpDoc) {
+      const err = new Error("The OTP has expired");
+      err.statuCode = 422;
+      throw err;
+    }
+
+    // handle if the entered otp is correct
+    if (String(otpDoc.otp) == String(otp)) {
+      const token = jwt.sign(
+        {
+          user_id: otpDoc.userId,
+          email,
+          role: otpDoc.role,
+        },
+        process.env.JWT_SECRETE_KEY,
+        { expiresIn: "5d" }
+      );
+
+      const expiresAt = new Date();
+      expiresAt.setMinutes(expiresAt.getMinutes() + 30);
+
+      res.cookie("auth", token, {
+        httpOnly: true,
+        secure: false,
+        expires: expiresAt,
+        sameSite: "Lax",
+      });
+
+      res.status(201).json({
+        message: "success",
+        userId: otpDoc._id,
+      });
+    }
+
+    // handle the otp invalid
+    else {
+      const err = new Error("OTP is incorrect");
+      err.statusCode = 400;
+      throw err;
+    }
+  } catch (error) {
+    if (!error.statusCode) {
+      error.statuscode = 500;
+    }
+    next(error);
   }
 };

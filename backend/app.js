@@ -1,8 +1,11 @@
 const express = require("express");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
-const userRoutes = require("./routes/userRoutes");
+const errorhandler = require("./middleware/errorHandler");
+
 const app = express();
+
+const userRoutes = require("./routes/userRoutes");
 
 dotenv.config();
 
@@ -10,6 +13,9 @@ app.use(express.json());
 
 // routes
 app.use("/api/auth", userRoutes);
+
+// error handler middleware
+app.use(errorhandler);
 
 const PORT = process.env.PORT || 3000;
 
