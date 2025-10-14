@@ -2,14 +2,21 @@ const express = require("express");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
 const errorhandler = require("./middleware/errorHandler");
+const corsMiddleWare = require("./middleware/cors");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 
 const userRoutes = require("./routes/userRoutes");
 
+// cors handle
+app.use(corsMiddleWare);
+
 dotenv.config();
 
 app.use(express.json());
+
+app.use(cookieParser());
 
 // routes
 app.use("/api/auth", userRoutes);
