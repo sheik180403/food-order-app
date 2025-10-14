@@ -124,3 +124,55 @@ exports.mailVerfication = async (req, res, next) => {
     next(error);
   }
 };
+
+exports.getExpired = async (req, res, next) => {
+  try {
+    const email = req.body.email || null;
+    const userId = req.body.userId;
+
+    const otpDoc = await Otp.findOne({ $or: [{ email }, { userId }] });
+    if (!otpDoc) {
+      const err = new Error("Not found");
+      err.statuCode = 404;
+      throw err;
+    }
+
+    const remainingTimeMs = new Date(otpDoc.expiresAt) - new Date(); // Ensure both are Date objects
+    const remainingSeconds = Math.floor(remainingTimeMs / 1000); // Convert ms to seconds
+    const remainingMinutes = Math.floor(remainingSeconds / 60);
+
+    res.status(200).json({
+      message: "Expiry time fetched successfully",
+      email: otpDoc.email,
+      expiresInSeconds: remainingSeconds,
+      expiresInMinutes: remainingMinutes,
+    });
+  } catch (error) {
+    if (!error.statuCode) {
+      error.statuCode = 500;
+    }
+    next(error);
+  }
+};
+
+exports.checkAuth = (req, res, next) => {
+  const auth = req.cookies.auth;
+  // console.warn(auth);
+
+  try {
+    if (!auth) {
+      const err = new Error("auth not Found");
+      err.statusCode = 401;
+      throw err;
+    }
+
+    res.status(200).json({
+      message: "Authorized user",
+    });
+  } catch (err) {
+    if (!err.statusCode) {
+      err.statuCode = 500;
+    }
+    next(err);
+  }
+};
