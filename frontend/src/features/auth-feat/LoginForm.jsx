@@ -1,9 +1,22 @@
 import { faEnvelope, faLock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React from "react";
+import React, { useState } from "react";
 import { AuthError } from "../../components/AuthError";
+import useValid from "../../hooks/useValid";
+import { emailIsValid, isPasswordValid } from "./validation";
 
 function LoginForm() {
+  const [email, setEmail, emailBlur, emailCondition] = useValid(
+    "",
+    emailIsValid
+  );
+  const [password, setPassword, passwordBlur, passwordContion] = useValid(
+    "",
+    isPasswordValid
+  );
+
+  const [error, setError] = useState(false);
+
   return (
     <>
       <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
@@ -30,13 +43,15 @@ function LoginForm() {
                 </div>
                 <input
                   type="email"
-                  id="email"
+                  value={email}
+                  onChange={setEmail}
+                  onBlur={emailBlur}
                   className="block w-full pl-10 pr-3 py-3 border outline-none border-amber-200 rounded-lg focus:ring-1 focus:ring-amber-500 focus:border-amber-500 bg-amber-50 transition duration-200"
                   placeholder="your@email.com"
                 />
               </div>
               <p className="text-red-500 text-[14px] pt-1 ps-1">
-                please enter a email
+                {emailCondition && "please enter a email"}
               </p>
             </div>
 
@@ -56,13 +71,15 @@ function LoginForm() {
                 </div>
                 <input
                   type="password"
-                  id="password"
+                  value={password}
+                  onChange={setPassword}
+                  onBlur={passwordBlur}
                   className="block w-full pl-10 pr-3 py-3 outline-none border border-amber-200 rounded-lg focus:ring-1 focus:ring-amber-500 focus:border-amber-500 bg-amber-50 transition duration-200"
                   placeholder="••••••••"
                 />
               </div>
               <p className="text-red-500 text-[14px] pt-1 ps-1">
-                please enter a password
+                {passwordContion && "please enter a password"}
               </p>
             </div>
 
@@ -82,7 +99,7 @@ function LoginForm() {
             </div>
 
             <button
-              type="submit"
+              type="button"
               className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 transition duration-200"
             >
               Sign In to Dashboard
