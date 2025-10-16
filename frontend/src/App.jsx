@@ -1,16 +1,18 @@
 import { useState } from "react";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "/vite.svg";
-import "./App.css";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import LoginPage from "./pages/auth-page/LoginPage";
 
 function App() {
-  const [count, setCount] = useState(0);
+  const router = createBrowserRouter([
+    {
+      path: "/auth",
+      element: <LoginPage />,
+    },
+  ]);
 
-  return (
-    <>
-      <h1 className="bg-amber-500">hello welcome</h1>
-    </>
-  );
+  return <RouterProvider router={router} />;
 }
 
 export default App;
