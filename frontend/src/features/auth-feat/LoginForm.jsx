@@ -4,6 +4,10 @@ import React, { useState } from "react";
 import { AuthError } from "../../components/AuthError";
 import useValid from "../../hooks/useValid";
 import { emailIsValid, isPasswordValid } from "./validation";
+import { login } from "./authServices";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { authAction } from "./authSlice";
 
 function LoginForm() {
   const [email, setEmail, emailBlur, emailCondition] = useValid(
@@ -15,7 +19,35 @@ function LoginForm() {
     isPasswordValid
   );
 
-  const [error, setError] = useState(false);
+  const dispatch = useDispatch();
+
+  const navigate = useNavigate();
+
+  const [error, setError] = useState({
+    status: false,
+    msg: "",
+  });
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      console.log(email, password);
+      const res = await login({
+        email,
+        password,
+      });
+
+      dispatch(authAction.changeEmail(email));
+
+      navigate(`/auth?email-verification=true&userId=${res.userId}`);
+    } catch (error) {
+      // console.log(error.message);
+      setError({
+        status: true,
+        msg: error.message,
+      });
+    }
+  };
 
   return (
     <>
@@ -25,8 +57,8 @@ function LoginForm() {
             Sign In
           </h2>
 
-          <form className="space-y-6">
-            <AuthError msg={"Incorrect password"} />
+          <form className="space-y-6" onSubmit={onSubmit}>
+            {error.status && <AuthError msg={error.msg} />}
             <div>
               <label
                 htmlFor="email"
@@ -99,7 +131,7 @@ function LoginForm() {
             </div>
 
             <button
-              type="button"
+              type="submit"
               className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 transition duration-200"
             >
               Sign In to Dashboard

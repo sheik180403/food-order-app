@@ -1,6 +1,80 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import { getExpiredTime } from "./authServices";
 
 export default function EmailVerification() {
+  const [timer, setTimer] = useState(3); // 5 minutes
+  const [otp, setOtp] = useState(new Array(6).fill(""));
+  const inputRefs = useRef([]);
+
+  const [error, setError] = useState({
+    status: false,
+    msg: "",
+  });
+
+  const email = useSelector((state) => state.auth.email);
+  console.log(timer);
+
+  useEffect(() => {
+    const getdetailsOtp = async () => {
+      try {
+        let otpExpired;
+
+        otpExpired = await getExpiredTime({ email });
+
+        setTimer(otpExpired.expiresInSeconds);
+      } catch (err) {}
+    };
+    getdetailsOtp();
+  }, []);
+
+  const handleChange = (e, index) => {
+    const value = e.target.value;
+    if (!/^[0-9]?$/.test(value)) return;
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
+    if (value && index < 5) {
+      inputRefs.current[index + 1].focus();
+    }
+  };
+
+  const handlePaste = (e) => {
+    const pasteData = e.clipboardData.getData("Text");
+    if (/^[0-9]{6}$/.test(pasteData)) {
+      const digits = pasteData.split("");
+      setOtp(digits);
+
+      // Focus last field
+      inputRefs.current[5]?.focus();
+    }
+  };
+  useEffect(() => {
+    const countdown = setInterval(() => {
+      setTimer((prev) => {
+        if (prev <= 1) {
+          clearInterval(countdown);
+          setError({
+            status: true,
+            msg: "The OTP has expired",
+          });
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(countdown);
+  }, []);
+
+  const handleKeyDown = (e, index) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      inputRefs.current[index - 1].focus();
+    }
+  };
+
+  const minutes = Math.floor(timer / 60);
+  const seconds = timer % 60;
+
   return (
     <>
       <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
@@ -14,15 +88,21 @@ export default function EmailVerification() {
 
           <form className="space-y-6">
             <div className="flex justify-center space-x-3">
-              {[...Array(6)].map((_, index) => (
+              {otp.map((digit, i) => (
                 <input
                   type="text"
-                  key={index}
+                  key={i}
                   maxLength="1"
                   className="otp-input"
                   pattern="[0-9]"
                   inputMode="numeric"
                   autoComplete="one-time-code"
+                  value={digit}
+                  onChange={(e) => handleChange(e, i)}
+                  onPaste={handlePaste}
+                  onKeyDown={(e) => handleKeyDown(e, i)}
+                  ref={(el) => (inputRefs.current[i] = el)}
+                  disabled={timer === 0}
                 />
               ))}
             </div>
@@ -31,7 +111,7 @@ export default function EmailVerification() {
               <p className="text-amber-700 text-sm mb-4">
                 Code expires in:
                 <span id="countdown" className="font-semibold">
-                  05:00
+                  {minutes}:{seconds.toString().padStart(2, "0")}
                 </span>
               </p>
               <button
