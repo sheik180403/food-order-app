@@ -73,9 +73,9 @@ exports.mailVerfication = async (req, res, next) => {
       throw err;
     }
 
-    const { email, otp } = req.body;
+    const { userId, otp } = req.body;
 
-    const otpDoc = await Otp.findOne({ email });
+    const otpDoc = await Otp.findOne({ userId });
 
     if (!otpDoc) {
       const err = new Error("The OTP has expired");
@@ -88,7 +88,6 @@ exports.mailVerfication = async (req, res, next) => {
       const token = jwt.sign(
         {
           user_id: otpDoc.userId,
-          email,
           role: otpDoc.role,
         },
         process.env.JWT_SECRETE_KEY,

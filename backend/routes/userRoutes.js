@@ -14,16 +14,15 @@ router.post("/login", userController.signIn);
 // @access public
 router.post(
   "/verification",
-  body("email")
-    .isEmail()
-    .withMessage("please enter a valid email")
-    .normalizeEmail(),
+  body("userId").notEmpty().withMessage("Please enter a valid UserID"),
+
   body("otp")
     .trim()
     .isLength({ min: 6, max: 6 })
     .withMessage("OTP must be exactly 6 digits")
     .isNumeric()
     .withMessage("OTP must contain only numbers"),
+
   userController.mailVerfication
 );
 
