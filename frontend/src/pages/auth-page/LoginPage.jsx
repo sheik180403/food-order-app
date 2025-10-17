@@ -6,7 +6,7 @@ import {
   faIceCream,
 } from "@fortawesome/free-solid-svg-icons";
 import { EmailVerification, LoginForm } from "../../features/auth-feat";
-import { useSearchParams } from "react-router-dom";
+import { redirect, useSearchParams } from "react-router-dom";
 
 function LoginPage() {
   const [searchParms] = useSearchParams();
@@ -27,7 +27,11 @@ function LoginPage() {
             </p>
           </div>
 
-          {email_verification ? <EmailVerification /> : <LoginForm />}
+          {email_verification ? (
+            <EmailVerification userId={userId} />
+          ) : (
+            <LoginForm />
+          )}
 
           <div className="flex justify-center mt-8 space-x-3 text-amber-500">
             <FontAwesomeIcon icon={faBirthdayCake} />

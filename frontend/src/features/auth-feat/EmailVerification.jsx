@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { getExpiredTime } from "./authServices";
+import { getExpiredTime, mailVerfication } from "./authServices";
+import { useNavigate } from "react-router-dom";
 
-export default function EmailVerification() {
-  const [timer, setTimer] = useState(3); // 5 minutes
+export default function EmailVerification({ userId }) {
+  const [timer, setTimer] = useState(0); // 5 minutes
   const [otp, setOtp] = useState(new Array(6).fill(""));
   const inputRefs = useRef([]);
+
+  const navigate = useNavigate();
 
   const [error, setError] = useState({
     status: false,
@@ -13,14 +16,14 @@ export default function EmailVerification() {
   });
 
   const email = useSelector((state) => state.auth.email);
-  console.log(timer);
+  // console.log(timer);
 
   useEffect(() => {
     const getdetailsOtp = async () => {
       try {
         let otpExpired;
 
-        otpExpired = await getExpiredTime({ email });
+        otpExpired = await getExpiredTime({ userId });
 
         setTimer(otpExpired.expiresInSeconds);
       } catch (err) {}
@@ -72,6 +75,31 @@ export default function EmailVerification() {
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (timer === 0) return;
+      const fullOtp = parseInt(otp.join(""));
+      // console.log("Submitted OTP:", fullOtp, userEmail.email);
+
+      // Submit OTP to server
+      const res = await mailVerfication({
+        userId,
+        otp: fullOtp,
+      });
+
+      document.cookie = `userId=${res.userId}; path=/; max-age=3600`;
+      document.cookie = `role=admin; path=/; max-age=3600`;
+
+      navigate("/");
+    } catch (err) {
+      setError({
+        status: true,
+        msg: err.message,
+      });
+    }
+  };
+
   const minutes = Math.floor(timer / 60);
   const seconds = timer % 60;
 
@@ -86,7 +114,10 @@ export default function EmailVerification() {
             We've sent a verification code to your email
           </p>
 
-          <form className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {error.status && (
+              <p className="text-red-600 text-center">{error.msg}</p>
+            )}
             <div className="flex justify-center space-x-3">
               {otp.map((digit, i) => (
                 <input
@@ -116,7 +147,6 @@ export default function EmailVerification() {
               </p>
               <button
                 type="button"
-                id="resend-btn"
                 className="text-amber-600 hover:text-amber-800 font-medium text-sm transition duration-200"
                 disabled
               >

@@ -31,6 +31,11 @@ function LoginForm() {
   const onSubmit = async (e) => {
     e.preventDefault();
     try {
+      if ((email, password == "")) {
+        const err = new Error("please enter email and password");
+        throw err;
+      }
+
       console.log(email, password);
       const res = await login({
         email,

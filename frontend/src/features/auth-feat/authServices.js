@@ -28,3 +28,25 @@ export const getExpiredTime = async (userDetails) => {
     throw new Error(err.response?.data?.message || "otp details cannot access");
   }
 };
+
+export const mailVerfication = async (mailDetails) => {
+  try {
+    const response = API.post("/verification", mailDetails);
+    const data = (await response).data;
+    return data;
+  } catch (err) {
+    throw new Error(err.response?.data?.message);
+  }
+};
+
+// check if the user is authorized or not
+export const isAuth = async () => {
+  try {
+    const response = await API.get("/check-auth", {
+      withCredentials: true,
+    });
+    return response.data;
+  } catch (err) {
+    throw new Error("not authorized ");
+  }
+};
