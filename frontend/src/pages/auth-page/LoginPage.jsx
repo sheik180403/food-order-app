@@ -20,7 +20,7 @@ function LoginPage() {
         <div className="max-w-md w-full mx-4">
           <div className="text-center mb-10">
             <h1 className="text-4xl font-bold text-amber-800 mb-2">
-              Cake Butler
+              Cake Builder
             </h1>
             <p className="text-amber-600 text-lg">
               Welcome back to your sweet dashboard
