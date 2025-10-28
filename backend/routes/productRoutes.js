@@ -27,4 +27,6 @@ router.post(
   productController.addProduct
 );
 
+router.get("/getProduct/:id", productController.getProduct);
+
 module.exports = router;

@@ -67,3 +67,25 @@ exports.addProduct = async (req, res, next) => {
     next(error);
   }
 };
+
+//get product with id
+exports.getProduct = async (req, res, next) => {
+  try {
+    const productId = req.params.id;
+
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      const err = new Error("Product Not Found");
+      err.statusCode = 404;
+      throw err;
+    }
+
+    res.status(200).json({
+      message: "successfull",
+      product,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
