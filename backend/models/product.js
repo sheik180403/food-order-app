@@ -41,8 +41,16 @@ const productSchema = new Schema(
     tags: [{ type: String }],
 
     // Images
-    mainImage: { type: String, required: true },
-    galleryImages: [{ type: String }],
+    mainImage: {
+      imageUrl: { type: String, required: true },
+      publicId: { type: String, required: true },
+    },
+    galleryImages: [
+      {
+        imageUrl: { type: String, required: true },
+        publicId: { type: String, required: true },
+      },
+    ],
 
     // 🎂 Personalization
     customizableMessage: {
