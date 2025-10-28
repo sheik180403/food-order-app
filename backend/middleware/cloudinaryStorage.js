@@ -1,3 +1,4 @@
+// config/multerConfig.js
 const multer = require("multer");
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const cloudinary = require("../config/cloudinaryConfig");
@@ -5,8 +6,9 @@ const cloudinary = require("../config/cloudinaryConfig");
 const storage = new CloudinaryStorage({
   cloudinary,
   params: {
-    folder: "cake builder",
-    allowed_formats: ["jpg", "png", "jpeg", "webp"],
+    folder: "cakes",
+    allowed_formats: ["jpg", "jpeg", "png", "webp"],
+    transformation: [{ quality: "auto" }, { fetch_format: "auto" }],
   },
 });
 
