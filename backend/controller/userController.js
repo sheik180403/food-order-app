@@ -62,7 +62,7 @@ exports.mailVerfication = async (req, res, next) => {
     const errors = validationResult(req);
 
     // handling validation
-    if (!errors.isEmpty) {
+    if (!errors.isEmpty()) {
       const err = new Error("validation failed");
       err.statusCode = 422;
       err.msg = errors.array().map((error) => ({
@@ -83,12 +83,14 @@ exports.mailVerfication = async (req, res, next) => {
       throw err;
     }
 
+    console.log(otpDoc);
+
     // handle if the entered otp is correct
     if (String(otpDoc.otp) == String(otp)) {
       const token = jwt.sign(
         {
           user_id: otpDoc.userId,
-          role: otpDoc.role,
+          // role: otpDoc.role,
         },
         process.env.JWT_SECRETE_KEY,
         { expiresIn: "5d" }

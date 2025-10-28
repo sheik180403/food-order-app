@@ -6,13 +6,13 @@ const corsMiddleWare = require("./middleware/cors");
 const cookieParser = require("cookie-parser");
 
 const app = express();
+dotenv.config();
 
 const userRoutes = require("./routes/userRoutes");
+const productRoutes = require("./routes/productRoutes");
 
 // cors handle
 app.use(corsMiddleWare);
-
-dotenv.config();
 
 app.use(express.json());
 
@@ -20,6 +20,7 @@ app.use(cookieParser());
 
 // routes
 app.use("/api/auth", userRoutes);
+app.use("/api/products", productRoutes);
 
 // error handler middleware
 app.use(errorhandler);
