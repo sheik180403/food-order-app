@@ -172,3 +172,25 @@ exports.updateProduct = async (req, res, next) => {
     next(err);
   }
 };
+
+//delete the product
+exports.deleteProduct = async (req, res, next) => {
+  try {
+    const productId = req.params.id;
+
+    const product = await Product.deleteOne({ _id: productId });
+    console.log(product);
+
+    if (product.deletedCount == 0) {
+      const err = new Error("Product not found");
+      err.statusCode = 404;
+      throw err;
+    }
+
+    res.status(200).json({
+      message: "Product deleted succesfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};

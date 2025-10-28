@@ -50,4 +50,9 @@ router.patch(
   productController.updateProduct
 );
 
+// @route DELETE products/deleteProduct/:id
+// @desc update the product
+// @access protected
+router.delete("/deleteProduct/:id", adminAuth, productController.deleteProduct);
+
 module.exports = router;
