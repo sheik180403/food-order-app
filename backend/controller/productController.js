@@ -103,3 +103,72 @@ exports.getAllProduct = async (req, res, next) => {
     next(err);
   }
 };
+
+//update the product
+exports.updateProduct = async (req, res, next) => {
+  try {
+    const productId = req.params.id;
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      const error = new Error("Product not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    // Normal text fields (update only if provided)
+    const updatableFields = [
+      "name",
+      "category",
+      "description",
+      "flavor",
+      "isEggless",
+      "stockStatus",
+      "discount",
+      "customizableMessage",
+    ];
+
+    updatableFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        product[field] = req.body[field];
+      }
+    });
+
+    // JSON fields (parsed only if sent)
+    if (req.body.variants) {
+      product.variants = JSON.parse(req.body.variants);
+    }
+    if (req.body.tags) {
+      product.tags = JSON.parse(req.body.tags);
+    }
+    if (req.body.delivery) {
+      product.delivery = JSON.parse(req.body.delivery);
+    }
+
+    // Image handling (only update if new file is provided)
+    if (req.files?.mainImage?.length > 0) {
+      const newMainImg = req.files.mainImage[0];
+      product.mainImage = {
+        imageUrl: newMainImg.path,
+        publicId: newMainImg.filename,
+      };
+    }
+
+    if (req.files?.galleryImages?.length > 0) {
+      product.galleryImages = req.files.galleryImages.map((img) => ({
+        imageUrl: img.path,
+        publicId: img.filename,
+      }));
+    }
+
+    await product.save();
+
+    res.status(200).json({
+      message: "Product updated successfully",
+      product,
+    });
+  } catch (err) {
+    if (!err.statusCode) err.statusCode = 500;
+    next(err);
+  }
+};

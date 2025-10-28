@@ -37,4 +37,17 @@ router.get("/getProduct/:id", adminAuth, productController.getProduct);
 // @access protected
 router.get("/getAllProducts", adminAuth, productController.getAllProduct);
 
+// @route PATCH products/updateProduct/:id
+// @desc update the product
+// @access protected
+router.patch(
+  "/updateProduct/:id",
+  adminAuth,
+  upload.fields([
+    { name: "mainImage", maxCount: 1 },
+    { name: "gallery", maxCount: 5 },
+  ]),
+  productController.updateProduct
+);
+
 module.exports = router;
