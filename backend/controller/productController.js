@@ -89,3 +89,17 @@ exports.getProduct = async (req, res, next) => {
     next(error);
   }
 };
+
+//get all product
+exports.getAllProduct = async (req, res, next) => {
+  try {
+    const products = await Product.find();
+
+    res.status(200).json({
+      message: "successfull fetched",
+      products,
+    });
+  } catch (error) {
+    next(err);
+  }
+};

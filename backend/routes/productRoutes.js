@@ -27,6 +27,14 @@ router.post(
   productController.addProduct
 );
 
-router.get("/getProduct/:id", productController.getProduct);
+// @route GET products/getProduct/:id
+// @desc fetch single product
+// @access protected
+router.get("/getProduct/:id", adminAuth, productController.getProduct);
+
+// @route GET products/getAllProducts
+// @desc fetch all products
+// @access protected
+router.get("/getAllProducts", adminAuth, productController.getAllProduct);
 
 module.exports = router;
