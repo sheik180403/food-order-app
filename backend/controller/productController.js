@@ -267,3 +267,37 @@ exports.filterProduct = async (req, res, next) => {
     next(err);
   }
 };
+
+// get the products stats
+// @route   GET /products/stats
+// @desc    Product stock and category summary
+// @access  Public
+exports.productStats = async (req, res, next) => {
+  try {
+    const totalProducts = await Product.countDocuments();
+
+    const inStockCount = await Product.countDocuments({
+      stockStatus: "in-stock",
+    });
+    const outOfStockCount = await Product.countDocuments({
+      stockStatus: "out-of-stock",
+    });
+    const preOrderCount = await Product.countDocuments({
+      stockStatus: "pre-order",
+    });
+
+    const categories = await Product.distinct("category");
+    const totalCategories = categories.length;
+
+    res.json({
+      message: "stats fetched successfull",
+      totalProducts,
+      inStockCount,
+      outOfStockCount,
+      preOrderCount,
+      categories: totalCategories,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
