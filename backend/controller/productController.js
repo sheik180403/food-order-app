@@ -205,3 +205,28 @@ exports.deleteProduct = async (req, res, next) => {
     next(error);
   }
 };
+
+//search the product
+exports.searchProduct = async (req, res, next) => {
+  try {
+    const search = req.query.name || ""; // frontend will use ?q=
+    if (!search) {
+      const err = new Error("Search query (name) is required");
+      err.statusCode = 404;
+      throw err;
+      // return res.status(400).json({ message: " });
+    }
+
+    const results = await Product.find({
+      name: { $regex: search, $options: "i" }, // case-insensitive search
+    });
+
+    res.json({
+      message: "succesfully fetched",
+      count: results.length,
+      results,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
