@@ -230,3 +230,40 @@ exports.searchProduct = async (req, res, next) => {
     next(err);
   }
 };
+
+// filter and get products
+exports.filterProduct = async (req, res, next) => {
+  try {
+    const { category, stockStatus, size, page = 1 } = req.query;
+
+    const limit = 8;
+    const skip = (page - 1) * limit;
+
+    let filter = {};
+
+    if (category) {
+      filter.category = category;
+    }
+
+    if (stockStatus) {
+      filter.stockStatus = stockStatus;
+    }
+
+    if (size) {
+      filter["variants.size"] = size;
+    }
+
+    const results = await Product.find(filter).skip(skip).limit(limit);
+    const totalCount = await Product.countDocuments(filter);
+
+    res.json({
+      message: "successfully fetched",
+      totalCount,
+      page: Number(page),
+      totalPages: Math.ceil(totalCount / limit),
+      results,
+    });
+  } catch (err) {
+    next(err);
+  }
+};

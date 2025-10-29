@@ -58,6 +58,11 @@ router.delete("/deleteProduct/:id", adminAuth, productController.deleteProduct);
 // @route GET products/searchProduct
 // @desc search the product
 // @access protected
-router.get("/searchProduct", productController.searchProduct);
+router.get("/searchProduct", adminAuth, productController.searchProduct);
+
+// @route   GET /products/filter
+// @desc    Filter by SINGLE category + SINGLE stockStatus + SINGLE size
+// @access  Public
+router.get("/filter", adminAuth, productController.filterProduct);
 
 module.exports = router;
