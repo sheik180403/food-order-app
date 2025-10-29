@@ -93,14 +93,25 @@ exports.getProduct = async (req, res, next) => {
 //get all product
 exports.getAllProduct = async (req, res, next) => {
   try {
-    const products = await Product.find();
+    const page = parseInt(req.query.page) || 1;
+    const limit = 8;
+    const skip = (page - 1) * limit;
+    const products = await Product.find()
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
+
+    const total = await Product.countDocuments();
 
     res.status(200).json({
       message: "successfull fetched",
       products,
+      currentPage: page,
+      totalPages: Math.ceil(total / limit),
+      totalItem: total,
     });
   } catch (error) {
-    next(err);
+    next(error);
   }
 };
 
@@ -192,5 +203,101 @@ exports.deleteProduct = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+//search the product
+exports.searchProduct = async (req, res, next) => {
+  try {
+    const search = req.query.name || ""; // frontend will use ?q=
+    if (!search) {
+      const err = new Error("Search query (name) is required");
+      err.statusCode = 404;
+      throw err;
+      // return res.status(400).json({ message: " });
+    }
+
+    const results = await Product.find({
+      name: { $regex: search, $options: "i" }, // case-insensitive search
+    });
+
+    res.json({
+      message: "succesfully fetched",
+      count: results.length,
+      results,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// filter and get products
+exports.filterProduct = async (req, res, next) => {
+  try {
+    const { category, stockStatus, size, page = 1 } = req.query;
+
+    const limit = 8;
+    const skip = (page - 1) * limit;
+
+    let filter = {};
+
+    if (category) {
+      filter.category = category;
+    }
+
+    if (stockStatus) {
+      filter.stockStatus = stockStatus;
+    }
+
+    if (size) {
+      filter["variants.size"] = size;
+    }
+
+    const results = await Product.find(filter).skip(skip).limit(limit);
+    const totalCount = await Product.countDocuments(filter);
+
+    res.json({
+      message: "successfully fetched",
+      totalCount,
+      page: Number(page),
+      totalPages: Math.ceil(totalCount / limit),
+      results,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// get the products stats
+// @route   GET /products/stats
+// @desc    Product stock and category summary
+// @access  Public
+exports.productStats = async (req, res, next) => {
+  try {
+    const totalProducts = await Product.countDocuments();
+
+    const inStockCount = await Product.countDocuments({
+      stockStatus: "in-stock",
+    });
+    const outOfStockCount = await Product.countDocuments({
+      stockStatus: "out-of-stock",
+    });
+    const preOrderCount = await Product.countDocuments({
+      stockStatus: "pre-order",
+    });
+
+    const categories = await Product.distinct("category");
+    const totalCategories = categories.length;
+
+    res.json({
+      message: "stats fetched successfull",
+      totalProducts,
+      inStockCount,
+      outOfStockCount,
+      preOrderCount,
+      categories: totalCategories,
+    });
+  } catch (err) {
+    next(err);
   }
 };

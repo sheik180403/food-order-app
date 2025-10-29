@@ -51,8 +51,23 @@ router.patch(
 );
 
 // @route DELETE products/deleteProduct/:id
-// @desc update the product
+// @desc delete the product
 // @access protected
 router.delete("/deleteProduct/:id", adminAuth, productController.deleteProduct);
+
+// @route GET products/searchProduct
+// @desc search the product
+// @access protected
+router.get("/searchProduct", adminAuth, productController.searchProduct);
+
+// @route   GET /products/filter
+// @desc    Filter by SINGLE category + SINGLE stockStatus + SINGLE size
+// @access  Public
+router.get("/filter", adminAuth, productController.filterProduct);
+
+// @route   GET /products/stats
+// @desc    Product stock and category summary
+// @access  Public
+router.get("/stats", adminAuth, productController.productStats);
 
 module.exports = router;
