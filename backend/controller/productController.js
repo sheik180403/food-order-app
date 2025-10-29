@@ -93,14 +93,25 @@ exports.getProduct = async (req, res, next) => {
 //get all product
 exports.getAllProduct = async (req, res, next) => {
   try {
-    const products = await Product.find();
+    const page = parseInt(req.query.page) || 1;
+    const limit = 8;
+    const skip = (page - 1) * limit;
+    const products = await Product.find()
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
+
+    const total = await Product.countDocuments();
 
     res.status(200).json({
       message: "successfull fetched",
       products,
+      currentPage: page,
+      totalPages: Math.ceil(total / limit),
+      totalItem: total,
     });
   } catch (error) {
-    next(err);
+    next(error);
   }
 };
 
