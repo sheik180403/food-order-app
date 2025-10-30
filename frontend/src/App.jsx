@@ -4,6 +4,7 @@ import viteLogo from "/vite.svg";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import LoginPage from "./pages/auth-page/LoginPage";
 import { isLoggedIn, protectedAdminRoutes } from "./utils/loader";
+import AdminLayout from "./layouts/AdminLayout";
 
 function App() {
   const router = createBrowserRouter([
@@ -13,9 +14,15 @@ function App() {
       element: <LoginPage />,
     },
     {
-      path: "/",
-      loader: protectedAdminRoutes,
-      element: <p>welcome to dashboard....</p>,
+      path: "/admin",
+      // loader: protectedAdminRoutes,
+      element: <AdminLayout />,
+      children: [
+        {
+          path: "product",
+          element: <p>welcome to product page</p>,
+        },
+      ],
     },
   ]);
 
