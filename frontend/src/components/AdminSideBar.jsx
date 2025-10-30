@@ -1,14 +1,15 @@
 import { MdDashboard, MdShoppingCart, MdSettings } from "react-icons/md";
 import { FaBoxOpen, FaUsers } from "react-icons/fa";
 import { RiCake3Line } from "react-icons/ri";
+import { NavLink } from "react-router-dom";
 
 export default function Sidebar() {
   const menu = [
-    { icon: <MdDashboard />, label: "Dashboard" },
-    { icon: <MdShoppingCart />, label: "Orders", active: true },
-    { icon: <FaBoxOpen />, label: "Products" },
-    { icon: <FaUsers />, label: "Customers" },
-    { icon: <MdSettings />, label: "Settings" },
+    { icon: <MdDashboard />, label: "Dashboard", path: "/admin" },
+    { icon: <MdShoppingCart />, label: "Orders", path: "orders" },
+    { icon: <FaBoxOpen />, label: "Products", path: "product" },
+    // { icon: <FaUsers />, label: "Customers" },
+    { icon: <MdSettings />, label: "Settings", path: "settings" },
   ];
 
   return (
@@ -24,17 +25,26 @@ export default function Sidebar() {
       </div>
       <ul className="space-y-4">
         {menu.map((item, i) => (
-          <li
+          <NavLink
             key={i}
-            className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
-              item.active
-                ? "bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white"
-                : "hover:bg-gray-100"
-            }`}
+            // className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
+            //   item.active
+            //     ? "bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white"
+            //     : "hover:bg-gray-100"
+            // }`}
+            to={item.path}
+            end={item.path === "/admin"}
+            className={({ isActive }) =>
+              `flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
+                isActive
+                  ? "bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white"
+                  : "hover:bg-gray-100"
+              }`
+            }
           >
             {item.icon}
             <span>{item.label}</span>
-          </li>
+          </NavLink>
         ))}
       </ul>
     </div>
