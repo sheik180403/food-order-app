@@ -5,9 +5,13 @@ import Sidebar from "../components/AdminSideBar";
 export default function AdminLayout() {
   return (
     <>
-      <AdminNavbar />
-      <Sidebar />
-      <Outlet />
+      <div className="flex min-h-screen">
+        <Sidebar />
+        <div className="flex flex-1 flex-col">
+          <AdminNavbar />
+          <Outlet />
+        </div>
+      </div>
     </>
   );
 }

@@ -12,7 +12,7 @@ export default function Sidebar() {
   ];
 
   return (
-    <div className="w-64 bg-white pt-24 shadow-md h-screen p-4 flex flex-col border-r-1 border-gray-200">
+    <div className="w-64 bg-white  shadow-md h-screen p-4 flex flex-col border-r-1 border-gray-200">
       <div className="flex items-center pl-3 gap-3 mb-7">
         <div className="p-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white">
           <RiCake3Line className="size-7" />

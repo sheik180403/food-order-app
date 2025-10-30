@@ -15,8 +15,14 @@ function App() {
     },
     {
       path: "/admin",
-      loader: protectedAdminRoutes,
+      // loader: protectedAdminRoutes,
       element: <AdminLayout />,
+      children: [
+        {
+          path: "product",
+          element: <p>welcome to product page</p>,
+        },
+      ],
     },
   ]);
 
