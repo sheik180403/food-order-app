@@ -131,3 +131,40 @@ exports.getOrder = async (req, res, next) => {
     next(error);
   }
 };
+
+exports.getAllOrders = async (req, res, next) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    const orders = await Order.find()
+      .populate({
+        path: "customerId",
+        select: "name email phone shippingAddress",
+      })
+      .populate({
+        path: "item.productId",
+        select: "name flavor ",
+      })
+      .populate({
+        path: "paymentId",
+        select: "status",
+      })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    const totalOrders = await Order.countDocuments();
+
+    res.status(200).json({
+      success: true,
+      totalOrders,
+      currentPage: page,
+      totalPages: Math.ceil(totalOrders / limit),
+      data: orders,
+    });
+  } catch (err) {
+    next(err);
+  }
+};

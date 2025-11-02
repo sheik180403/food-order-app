@@ -10,4 +10,6 @@ router.post("/addOrder", createOrderValidation, orderController.addOrder);
 
 router.get("/getOrder/:id", orderController.getOrder);
 
+router.get("/getAllorders", orderController.getAllOrders);
+
 module.exports = router;
