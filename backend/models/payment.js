@@ -17,7 +17,8 @@ const paymentSchema = new Schema(
 
     method: {
       type: String,
-      enum: ["Card", "NetBanking"],
+      enum: ["Card", "NetBanking", "pending"],
+      default: "pending",
       required: true,
     },
     status: {
