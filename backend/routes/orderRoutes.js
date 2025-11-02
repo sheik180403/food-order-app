@@ -8,4 +8,6 @@ router.get("/stats", orderController.getOrderStats);
 
 router.post("/addOrder", createOrderValidation, orderController.addOrder);
 
+router.get("/getOrder/:id", orderController.getOrder);
+
 module.exports = router;

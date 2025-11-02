@@ -82,7 +82,7 @@ exports.addOrder = async (req, res, next) => {
     // item
     const productDoc = await Product.findById(item?.productId);
     item.totalPrice = item.quantity * item.variant.price;
-    item.mainImage = productDoc.mainImage;
+    item.mainImage = productDoc.mainImage.imageUrl;
 
     const orderDoc = await Order.create({
       customerId: customer._id,
@@ -111,6 +111,21 @@ exports.addOrder = async (req, res, next) => {
     res.status(201).json({
       message: "order created successfully",
       orderId: orderDoc._id,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.getOrder = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    const orderDoc = await Order.findById(id);
+
+    res.json({
+      message: "order fetched successfully",
+      order: orderDoc,
     });
   } catch (error) {
     next(error);
