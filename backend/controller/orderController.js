@@ -176,3 +176,53 @@ exports.getAllOrders = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.searchOrders = async (req, res, next) => {
+  try {
+    const { query } = req.query;
+
+    if (!query || !query.trim()) {
+      return res.status(400).json({
+        message: "Search query is required",
+      });
+    }
+
+    const searchText = query.trim();
+
+    // 🔍 If it looks like an Order ID (starts with ORD or has digits/dashes)
+    let filter = {};
+    if (/^ORD[-\d]+$/i.test(searchText)) {
+      // ✅ Search by orderId
+      filter = { orderId: { $regex: searchText, $options: "i" } };
+    } else {
+      // ✅ Otherwise, assume it's a customer name
+      const matchedCustomers = await Customer.find({
+        name: { $regex: searchText, $options: "i" },
+      }).select("_id");
+
+      if (!matchedCustomers.length) {
+        return res
+          .status(404)
+          .json({ message: "No matching customers found." });
+      }
+
+      filter = { customerId: { $in: matchedCustomers.map((c) => c._id) } };
+    }
+
+    // 🔄 Fetch matching orders
+    const orders = await Order.find(filter)
+      .populate("customerId", "name email phone")
+      .sort({ createdAt: -1 });
+
+    if (!orders.length) {
+      return res.status(404).json({ message: "No orders found." });
+    }
+
+    res.status(200).json({
+      total: orders.length,
+      data: orders,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

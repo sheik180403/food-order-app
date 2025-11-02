@@ -12,4 +12,6 @@ router.get("/getOrder/:id", orderController.getOrder);
 
 router.get("/getAllorders", orderController.getAllOrders);
 
+router.get("/searchOrder", orderController.searchOrders);
+
 module.exports = router;
