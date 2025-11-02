@@ -1,4 +1,9 @@
+const { validationResult } = require("express-validator");
 const Order = require("../models/order");
+const Customer = require("../models/customer");
+const Product = require("../models/product");
+const Payment = require("../models/payment");
+const order = require("../models/order");
 
 exports.getOrderStats = async (req, res, next) => {
   try {
@@ -39,6 +44,74 @@ exports.getOrderStats = async (req, res, next) => {
         totalRevenue: 0,
       }
     );
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.addOrder = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      const err = new Error("validation failed");
+      err.statusCode = 422;
+      err.message = "upload failed";
+      err.data = errors.array().map((error) => ({
+        value: error.value,
+        msg: error.msg,
+        path: error.path,
+      }));
+      throw err;
+    }
+
+    let { customer, item, notes = null } = req.body;
+
+    const customerDoc = await Customer.findOne({
+      email: customer?.email,
+      name: customer?.name,
+    });
+
+    if (customerDoc) {
+      customer = customerDoc;
+    }
+
+    if (!customerDoc) {
+      customer = await Customer.create(customer);
+    }
+
+    // item
+    const productDoc = await Product.findById(item?.productId);
+    item.totalPrice = item.quantity * item.variant.price;
+    item.mainImage = productDoc.mainImage;
+
+    const orderDoc = await Order.create({
+      customerId: customer._id,
+      item,
+      totalAmount: item.totalPrice,
+      discount: productDoc.discount,
+      finalAmount:
+        productDoc.discount && productDoc.discount > 0
+          ? item.totalPrice - (item.totalPrice * productDoc.discount) / 100
+          : item.totalPrice,
+      notes,
+    });
+
+    const paymentDoc = await Payment.create({
+      customerId: customer._id,
+      orderId: orderDoc._id,
+      amount: orderDoc.finalAmount,
+    });
+
+    orderDoc.paymentId = paymentDoc._id;
+    await orderDoc.save();
+
+    customer.orders.push(orderDoc._id);
+    await Customer.create(customer);
+
+    res.status(201).json({
+      message: "order created successfully",
+      orderId: orderDoc._id,
+    });
   } catch (error) {
     next(error);
   }
