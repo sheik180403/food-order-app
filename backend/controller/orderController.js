@@ -84,7 +84,15 @@ exports.addOrder = async (req, res, next) => {
     item.totalPrice = item.quantity * item.variant.price;
     item.mainImage = productDoc.mainImage.imageUrl;
 
+    // orderID for user
+    const today = new Date();
+    const datePart = today.toISOString().slice(0, 10).replace(/-/g, "");
+    const totalOrders = await Order.countDocuments();
+
+    const orderId = `ORD-${datePart}-${totalOrders + 1}`;
+
     const orderDoc = await Order.create({
+      orderId,
       customerId: customer._id,
       item,
       totalAmount: item.totalPrice,

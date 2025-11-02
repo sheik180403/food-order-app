@@ -18,6 +18,10 @@ const orderedItemSchema = new Schema({
 // 🧾 Main Order Schema
 const orderSchema = new Schema(
   {
+    orderId: {
+      type: String,
+      required: true,
+    },
     // 🔗 Relationship with Customer (1-to-many)
     customerId: {
       type: Schema.Types.ObjectId,
