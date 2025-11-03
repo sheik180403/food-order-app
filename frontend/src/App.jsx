@@ -5,6 +5,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import LoginPage from "./pages/auth-page/LoginPage";
 import { isLoggedIn, protectedAdminRoutes } from "./utils/loader";
 import AdminLayout from "./layouts/AdminLayout";
+import OrdersHome from "./pages/orders-page/OrdersHome";
 
 function App() {
   const router = createBrowserRouter([
@@ -21,6 +22,10 @@ function App() {
         {
           path: "product",
           element: <p>welcome to product page</p>,
+        },
+        {
+          path: "orders",
+          element: <OrdersHome />,
         },
       ],
     },

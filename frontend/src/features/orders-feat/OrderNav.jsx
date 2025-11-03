@@ -1,3 +1,6 @@
+import { RiDownloadLine } from "react-icons/ri";
+import { VscBell } from "react-icons/vsc";
+
 export default function OrderNav() {
   return (
     <>
