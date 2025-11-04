@@ -291,11 +291,13 @@ exports.productStats = async (req, res, next) => {
 
     res.json({
       message: "stats fetched successfull",
-      totalProducts,
-      inStockCount,
-      outOfStockCount,
-      preOrderCount,
-      categories: totalCategories,
+      data: {
+        totalProducts,
+        inStockCount,
+        outOfStockCount,
+        preOrderCount,
+        categories: totalCategories,
+      },
     });
   } catch (err) {
     next(err);

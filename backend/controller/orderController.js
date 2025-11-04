@@ -35,15 +35,14 @@ exports.getOrderStats = async (req, res, next) => {
       },
     ]);
 
+    const data = stats[0];
+    delete data._id;
+
     // return single object instead of array
-    res.json(
-      stats[0] || {
-        totalOrders: 0,
-        completedOrders: 0,
-        pendingOrders: 0,
-        totalRevenue: 0,
-      }
-    );
+    res.json({
+      message: "successfully fetched",
+      data,
+    });
   } catch (error) {
     next(error);
   }
