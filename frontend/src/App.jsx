@@ -1,11 +1,9 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import LoginPage from "./pages/auth-page/LoginPage";
-import { isLoggedIn, protectedAdminRoutes } from "./utils/loader";
+import { isLoggedIn } from "./utils/loader";
 import AdminLayout from "./layouts/AdminLayout";
 import OrdersHome from "./pages/orders-page/OrdersHome";
+import ProductHome from "./pages/product-page/ProductHome";
 
 function App() {
   const router = createBrowserRouter([
@@ -21,7 +19,7 @@ function App() {
       children: [
         {
           path: "product",
-          element: <p>welcome to product page</p>,
+          element: <ProductHome/>,
         },
         {
           path: "orders",

@@ -68,6 +68,6 @@ router.get("/filter", adminAuth, productController.filterProduct);
 // @route   GET /products/stats
 // @desc    Product stock and category summary
 // @access  Public
-router.get("/stats", adminAuth, productController.productStats);
+router.get("/stats",  productController.productStats);
 
 module.exports = router;
