@@ -9,10 +9,10 @@ function StatBox({ label, value, icon, color }) {
 
       <div className=" bg-white rounded-xl px-5 py-2  shadow-md space-y-2 m-4">
         {!value ? (
-          <div>
-            <Skeleton className="w-15 h-15 rounded-full bg-gray-200" />
-            <Skeleton className="h-5 w-15" />
-            <Skeleton className="h-5 w-30" />
+          <div className="flex flex-col  gap-y-2">
+            <Skeleton className="w-15 h-15 rounded-full bg-gray-300" />
+            <Skeleton className="h-5 w-15 bg-gray-200" />
+            <Skeleton className="h-5 w-30 bg-gray-200" />
           </div>
         ) : (
           <div>
