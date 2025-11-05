@@ -1,15 +1,14 @@
 import { RiDownloadLine } from "react-icons/ri";
 import { VscBell } from "react-icons/vsc";
 
-export default function OrderNav() {
+export default function InnerNav({title, description}) {
   return (
     <>
       <div className="bg-white flex items-center justify-between p-5 border-b-1 border-gray-200">
         <div className="space-y-2">
-          <h1 className="text-2xl font-extrabold">Orders Management</h1>
+          <h1 className="text-2xl font-extrabold">{title}</h1>
           <p className="text-sm text-gray-500">
-            Manage all bakery orders,tract status, and handle deliveries
-            efficiently
+            {description}
           </p>
         </div>
         <div className="flex items-center gap-5">
