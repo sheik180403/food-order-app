@@ -22,6 +22,7 @@ export function OrdersSummary() {
     };
     getStats();
   }, []);
+  
   return (
     <>
       <div className="grid grid-cols-4">
