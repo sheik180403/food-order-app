@@ -5,8 +5,10 @@ import { TbCake } from "react-icons/tb";
 import { FiDollarSign } from "react-icons/fi";
 import { CiNoWaitingSign } from "react-icons/ci";
 import StatBox from "../../components/StatBox";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getProductStats } from "./productServices";
+import InputFilter from "../../components/InputFilter";
+import SearchBar from "../../components/SearchBar";
 
 export default function ProductStats() {
   const [stats, setStats] = useState([]);

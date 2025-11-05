@@ -1,6 +1,7 @@
+import { Search } from 'lucide-react'
 import React from 'react'
 
-function Search() {
+function SearchBar() {
   return (
     <div className="relative w-full md:w-1/2">
           <Search className="absolute left-3 top-2.5 text-gray-400" size={18} />
@@ -13,4 +14,4 @@ function Search() {
   )
 }
 
-export default Search
+export default SearchBar

@@ -9,6 +9,7 @@ function ProductHome() {
       title={"Product Management"} 
       description={"Manage your bakery products, track inventory, and organize your catalog efficiently."}/>
        <ProductStats/>
+       
     </div>
   )
 }
