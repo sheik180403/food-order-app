@@ -11,8 +11,7 @@ const { adminAuth } = require("../middleware/auth");
 // @access protected
 router.post(
   "/addProduct",
-  adminAuth,
-  validations.createProductValidation,
+  // adminAuth,
   upload.fields([
     {
       name: "mainImage",
@@ -23,6 +22,7 @@ router.post(
       maxCount: 5,
     },
   ]),
+  validations.createProductValidation,
   validations.checkImages,
   productController.addProduct
 );
@@ -68,6 +68,6 @@ router.get("/filter", adminAuth, productController.filterProduct);
 // @route   GET /products/stats
 // @desc    Product stock and category summary
 // @access  Public
-router.get("/stats",  productController.productStats);
+router.get("/stats", productController.productStats);
 
 module.exports = router;
