@@ -54,12 +54,42 @@ exports.createProductValidation = [
     }),
 
   body("delivery")
-    .optional()
+    .notEmpty()
+    .withMessage("Delivery details are required")
     .custom((value) => {
       try {
-        const parsed = JSON.parse(value);
-        if (typeof parsed !== "object")
-          throw new Error("Delivery must be object");
+        // accept both JSON string and object
+        const parsed = typeof value === "string" ? JSON.parse(value) : value;
+
+        if (typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Delivery must be an object");
+        }
+
+        if (typeof parsed.sameDay !== "boolean") {
+          throw new Error("sameDay must be a boolean");
+        }
+
+        // ✅ estimatedDays required only when sameDay is false
+        if (
+          !parsed.sameDay &&
+          (parsed.estimatedDays == null || parsed.estimatedDays <= 0)
+        ) {
+          throw new Error(
+            "estimatedDays is required and must be greater than 0 when sameDay is false"
+          );
+        }
+
+        // ❌ estimatedDays should NOT exist if sameDay is true
+        if (parsed.sameDay && parsed.estimatedDays != null) {
+          throw new Error(
+            "estimatedDays should not be provided when sameDay is true"
+          );
+        }
+
+        if (parsed.deliveryCharge != null && parsed.deliveryCharge < 0) {
+          throw new Error("deliveryCharge cannot be negative");
+        }
+
         return true;
       } catch {
         throw new Error("Invalid JSON format for delivery");
