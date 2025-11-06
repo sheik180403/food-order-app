@@ -16,12 +16,58 @@ const variantSchema = new Schema({
   stock: { type: Number, default: 0 },
 });
 
+const deliverySchema = new mongoose.Schema(
+  {
+    sameDay: { type: Boolean, default: false },
+    preparationTime: { type: String },
+    deliveryCharge: { type: Number, default: 0 },
+    estimatedDays: { type: Number },
+  },
+  { _id: false }
+);
+
 const productSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
-    category: { type: String, default: "Cake" },
+    category: {
+      type: String,
+      enum: [
+        "Birthday",
+        "Wedding",
+        "Anniversary",
+        "Engagement",
+        "Baby Shower",
+        "Corporate",
+        "Valentine",
+        "Mother's Day",
+        "Father's Day",
+        "Christmas",
+        "New Year",
+        "Other",
+      ],
+      default: "Cake",
+      required: true,
+    },
     description: { type: String, required: true },
-    flavor: { type: String, required: true },
+    flavor: {
+      type: String,
+      enum: [
+        "Chocolate",
+        "Vanilla",
+        "Strawberry",
+        "Red Velvet",
+        "Butterscotch",
+        "Black Forest",
+        "White Forest",
+        "Coffee",
+        "Fruit",
+        "Mango",
+        "Pineapple",
+        "Blueberry",
+        "Caramel",
+      ],
+      required: true,
+    },
 
     isEggless: { type: Boolean, default: false },
 
@@ -60,9 +106,8 @@ const productSchema = new Schema(
 
     // 🚚 Delivery Details
     delivery: {
-      sameDay: { type: Boolean, default: false },
-      preparationTime: { type: String, default: "2-3 hours" }, // or 1 day
-      deliveryCharge: { type: Number, default: 0 },
+      type: deliverySchema,
+      required: true,
     },
 
     // ⭐ Reviews
