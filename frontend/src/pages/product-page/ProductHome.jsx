@@ -3,8 +3,8 @@ import SearchBar from "../../components/SearchBar";
 import InnerNav from "../../components/InnerNav";
 import ProductStats from "../../features/product-feat/ProductStats";
 import React, { useState } from "react";
-
 import InputFilter from "../../components/InputFilter";
+
 
 function ProductHome() {
   const [isOpen, setIsOpen] = useState(false);

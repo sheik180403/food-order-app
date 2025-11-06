@@ -4,11 +4,10 @@ export default function GalleryForm() {
   const [images, setImages] = useState([]);
   const fileInputRef = useRef(null);
 
-  // Handle when user selects files
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
 
-    // Prevent adding more than 5 images
+    
     if (images.length >= 5) return;
 
     const allowedCount = 5 - images.length;
@@ -22,12 +21,12 @@ export default function GalleryForm() {
     setImages((prev) => [...prev, ...newImages]);
   };
 
-  // Open file dialog when button clicked
+
   const handleChooseClick = () => {
     fileInputRef.current.click();
   };
 
-  // Delete selected image
+  
   const handleDelete = (id) => {
     setImages((prev) => prev.filter((img) => img.id !== id));
   };
@@ -78,6 +77,7 @@ export default function GalleryForm() {
               >
                 ×
               </button>
+              
             </div>
           ))}
         </div>

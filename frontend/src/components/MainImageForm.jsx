@@ -4,7 +4,6 @@ export default function SingleImageForm() {
   const [image, setImage] = useState(null);
   const fileInputRef = useRef(null);
 
-  // Handle when user selects a file
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -14,15 +13,13 @@ export default function SingleImageForm() {
       file,
     };
 
-    setImage(newImage); // Replace previous image (only one allowed)
+    setImage(newImage); 
   };
 
-  // Open file dialog when button clicked
   const handleChooseClick = () => {
     fileInputRef.current.click();
   };
 
-  // Delete selected image
   const handleDelete = () => {
     setImage(null);
   };
