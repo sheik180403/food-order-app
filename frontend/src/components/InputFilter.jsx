@@ -1,25 +1,14 @@
-import React from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../components/ui/select";
 
 function InputFilter() {
   return (
     <div>
-      <Select>
-        <SelectTrigger className="w-[180px]">
-          <SelectValue placeholder="All Category" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="light">Cake</SelectItem>
-          <SelectItem value="dark">Sweet</SelectItem>
-          <SelectItem value="system">Bread</SelectItem>
-        </SelectContent>
-      </Select>
+      <select className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400">
+            <option value="">Category</option>
+            <option value="bread">Bread</option>
+            <option value="pastries">Pastries</option>
+            <option value="cakes">Cakes</option>
+            <option value="cookies">Cookies</option>
+        </select>    
     </div>
   );
 }
