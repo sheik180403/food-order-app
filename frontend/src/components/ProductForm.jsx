@@ -2,12 +2,13 @@ import { useState } from "react";
 import BasicInfoForm from "./BasicInfoForm";
 import PricingForm from "./PricingForm";
 import FlavorsForm from "./FlavorsForm";
-import ImagesForm from "./ImagesForm";
+import GalleryForm from "./GalleryForm";
 import InventoryForm from "./InventoryForm";
+import MainImageForm from "./MainImageForm";
 
-const tabs = ["Basic Info", "Pricing & Sizes", "Flavors", "Images", "Inventory"];
+const tabs = ["Basic Info", "Pricing & Sizes", "Flavors", "Image", "Gallery", "Inventory"];
 
-export default function AddProduct() {
+export default function ProductForm({ handleClose }) {
   const [activeTab, setActiveTab] = useState("Basic Info");
 
   const renderTab = () => {
@@ -15,7 +16,8 @@ export default function AddProduct() {
       case "Basic Info": return <BasicInfoForm />;
       case "Pricing & Sizes": return <PricingForm />;
       case "Flavors": return <FlavorsForm />;
-      case "Images": return <ImagesForm />;
+      case "Image": return <MainImageForm />;
+      case "Gallery": return <GalleryForm />;
       case "Inventory": return <InventoryForm />;
     }
   };
@@ -28,7 +30,7 @@ export default function AddProduct() {
           <button onClick={handleClose} className="hover:bg-gray-200 px-3 py-1 rounded-full">x</button>
         </div>
 
-        {/* Tabs */}
+        {/* Tabs */} 
         <div className="flex border-b px-6 space-x-4 overflow-x-auto">
           {tabs.map(tab => (
             <button
@@ -51,6 +53,7 @@ export default function AddProduct() {
         {/* Footer */}
         <div className="flex justify-between p-6 border-t">
           <button
+            onClick={handleClose}
             className="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100"
           >
             Cancel
