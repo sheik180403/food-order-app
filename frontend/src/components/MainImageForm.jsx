@@ -13,7 +13,7 @@ export default function SingleImageForm() {
       file,
     };
 
-    setImage(newImage); 
+    setImage(newImage);
   };
 
   const handleChooseClick = () => {
@@ -33,7 +33,11 @@ export default function SingleImageForm() {
         <button
           onClick={handleChooseClick}
           disabled={image}
-          className={`mt-3 px-4 py-2 ${image ? "bg-gray-400 cursor-not-allowed" : "bg-pink-500 hover:bg-pink-600"} text-white rounded-lg`}
+          className={`mt-3 px-4 py-2 ${
+            image
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-linear-to-r from-orange-400 to-orange-500 transform hover:scale-105 cursor-pointer hover:bg-orange-600"
+          } text-white rounded-lg`}
         >
           {image ? "Max 1 Image" : "Choose Image"}
         </button>

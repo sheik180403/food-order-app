@@ -1,4 +1,19 @@
 export default function BasicInfoForm() {
+  const category = [
+    "Cake",
+    "Birthday",
+    "Wedding",
+    "Anniversary",
+    "Engagement",
+    "Baby Shower",
+    "Corporate",
+    "Valentine",
+    "Mother's Day",
+    "Father's Day",
+    "Christmas",
+    "New Year",
+    "Other",
+  ];
   return (
     <div className="space-y-4">
       <div>
@@ -25,9 +40,10 @@ export default function BasicInfoForm() {
         <label className="block text-sm font-medium text-gray-700">
           Category
         </label>
-        <select className="w-full border rounded-lg px-3 py-2">
-          <option>Wedding Cakes</option>
-          <option>Birthday Cakes</option>
+        <select className="w-full border  rounded-lg px-3 py-2">
+          {category.map((opt, id) => (
+            <option key={id}>{opt}</option>
+          ))}
         </select>
       </div>
     </div>

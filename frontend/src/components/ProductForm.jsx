@@ -6,19 +6,32 @@ import GalleryForm from "./GalleryForm";
 import InventoryForm from "./InventoryForm";
 import MainImageForm from "./MainImageForm";
 
-const tabs = ["Basic Info", "Pricing & Sizes", "Flavors", "Image", "Gallery", "Inventory"];
+const tabs = [
+  "Basic Info",
+  "Pricing & Sizes",
+  "Flavors",
+  "Image",
+  "Gallery",
+  "Inventory",
+];
 
 export default function ProductForm({ handleClose }) {
   const [activeTab, setActiveTab] = useState("Basic Info");
 
   const renderTab = () => {
     switch (activeTab) {
-      case "Basic Info": return <BasicInfoForm />;
-      case "Pricing & Sizes": return <PricingForm />;
-      case "Flavors": return <FlavorsForm />;
-      case "Image": return <MainImageForm />;
-      case "Gallery": return <GalleryForm />;
-      case "Inventory": return <InventoryForm />;
+      case "Basic Info":
+        return <BasicInfoForm />;
+      case "Pricing & Sizes":
+        return <PricingForm />;
+      case "Flavors":
+        return <FlavorsForm />;
+      case "Image":
+        return <MainImageForm />;
+      case "Gallery":
+        return <GalleryForm />;
+      case "Inventory":
+        return <InventoryForm />;
     }
   };
 
@@ -27,19 +40,24 @@ export default function ProductForm({ handleClose }) {
       <div className="bg-white rounded-2xl w-full max-w-3xl space-y-7 shadow-lg">
         <div className="p-6 border-b flex justify-between items-center">
           <h2 className="text-xl font-semibold">Add New Product</h2>
-          <button onClick={handleClose} className="hover:bg-gray-200 px-3 py-1 rounded-full">x</button>
+          <button
+            onClick={handleClose}
+            className="hover:bg-gray-200 px-3 bg-linear-to-r from-orange-400 to-orange-500 text-white cursor-pointer transform hover:scale-110 py-1 rounded-full"
+          >
+            x
+          </button>
         </div>
 
-        {/* Tabs */} 
+        {/* Tabs */}
         <div className="flex border-b px-6 space-x-4 overflow-x-auto">
-          {tabs.map(tab => (
+          {tabs.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`py-2 px-4 text-sm font-medium rounded-t-md ${
                 activeTab === tab
-                  ? "bg-pink-100 text-pink-600 border-b-2 border-pink-500"
-                  : "text-gray-500 hover:text-pink-500"
+                  ? "bg-orange-100 text-orange-600 border-b-2 border-orange-500"
+                  : "text-gray-500 hover:text-orange-500"
               }`}
             >
               {tab}
@@ -58,7 +76,7 @@ export default function ProductForm({ handleClose }) {
           >
             Cancel
           </button>
-          <button className="px-4 py-2 bg-pink-500 text-white rounded-lg hover:bg-pink-600">
+          <button className="px-4 py-2 bg-linear-to-r from-orange-400 to-orange-500 text-white rounded-lg cursor-pointer transform hover:scale-105">
             Save Product
           </button>
         </div>
