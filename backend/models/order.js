@@ -3,16 +3,24 @@ const Schema = mongoose.Schema;
 
 // 🧁 Ordered Item Subdocument
 const orderedItemSchema = new Schema({
-  productId: { type: Schema.Types.ObjectId, ref: "Product", required: true },
-  name: { type: String, required: true },
-  flavor: { type: String },
-  variant: {
-    size: { type: String },
-    price: { type: Number },
+  size: { type: String, required: true },
+  flavor: { type: String, required: true },
+  preference: { type: String, required: true },
+  decoration: { type: String, required: true },
+  customizeImg: {
+    imageUrl: { type: String },
+    publicId: { type: String }, // used to delete or update on Cloudinary
   },
-  quantity: { type: Number, required: true },
+  message: { type: String },
   totalPrice: { type: Number, required: true },
-  mainImage: { type: String },
+});
+
+const addressSchema = new Schema({
+  house: { type: String, required: true },
+  street: { type: String, required: true },
+  city: { type: String, required: true },
+  zipcode: { type: String, required: true },
+  country: { type: String },
 });
 
 // 🧾 Main Order Schema
@@ -23,19 +31,20 @@ const orderSchema = new Schema(
       required: true,
     },
     // 🔗 Relationship with Customer (1-to-many)
-    customerId: {
-      type: Schema.Types.ObjectId,
-      ref: "Customer",
-      required: true,
-    },
 
     //  Items (since only one product per order)
     item: orderedItemSchema,
 
+    customer: {
+      name: { type: String, required: true },
+      email: { type: String, required: true },
+      phone: { type: String, required: true },
+      deliveryAt: { type: Date, required: true },
+      deliveryTime: { type: String, required: true },
+    },
+
+    shippingAddress: addressSchema,
     // 💰 Pricing
-    totalAmount: { type: Number, required: true },
-    discount: { type: Number, default: 0 },
-    finalAmount: { type: Number, required: true }, // after discount + delivery
 
     // 💳 Linked Payment (1-to-1)
     paymentId: {
@@ -56,9 +65,6 @@ const orderSchema = new Schema(
       ],
       default: "pending",
     },
-
-    // 📝 Optional Notes
-    notes: { type: String },
   },
   { timestamps: true }
 );

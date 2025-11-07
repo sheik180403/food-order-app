@@ -9,7 +9,7 @@ const app = express();
 dotenv.config();
 
 const userRoutes = require("./routes/userRoutes");
-const productRoutes = require("./routes/productRoutes");
+const customizeRoutes = require("./routes/customizeRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 
 // cors handle
@@ -21,7 +21,7 @@ app.use(cookieParser());
 
 // routes
 app.use("/api/auth", userRoutes);
-app.use("/api/products", productRoutes);
+app.use("/api/customize", customizeRoutes);
 app.use("/api/orders", orderRoutes);
 
 // error handler middleware

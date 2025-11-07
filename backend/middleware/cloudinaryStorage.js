@@ -6,14 +6,7 @@ const cloudinary = require("../config/cloudinaryConfig");
 const storage = new CloudinaryStorage({
   cloudinary,
   params: async (req, file) => {
-    let folder = "";
-
-    if (file.fieldname === "mainImage") {
-      folder = "cakes/mainImages";
-    }
-    if (file.fieldname === "galleryImages") {
-      folder = "cakes/galleryImages";
-    }
+    let folder = "customize";
 
     return {
       folder,

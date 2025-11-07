@@ -7,7 +7,6 @@ export default function GalleryForm() {
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
 
-    
     if (images.length >= 5) return;
 
     const allowedCount = 5 - images.length;
@@ -21,12 +20,10 @@ export default function GalleryForm() {
     setImages((prev) => [...prev, ...newImages]);
   };
 
-
   const handleChooseClick = () => {
     fileInputRef.current.click();
   };
 
-  
   const handleDelete = (id) => {
     setImages((prev) => prev.filter((img) => img.id !== id));
   };
@@ -43,7 +40,7 @@ export default function GalleryForm() {
           className={`mt-3 px-4 py-2 rounded-lg text-white ${
             images.length >= 5
               ? "bg-gray-400 cursor-not-allowed"
-              : "bg-pink-500 hover:bg-pink-600"
+              : "bg-linear-to-r from-orange-400 to-orange-500 transform hover:scale-105 cursor-pointer hover:bg-orange-600"
           }`}
         >
           {images.length >= 5 ? "Max 5 Images Reached" : "Choose Files"}
@@ -77,7 +74,6 @@ export default function GalleryForm() {
               >
                 ×
               </button>
-              
             </div>
           ))}
         </div>
