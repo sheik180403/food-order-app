@@ -1,43 +1,45 @@
 const { validationResult } = require("express-validator");
 const Order = require("../models/order");
-const Customer = require("../models/customer");
-const Product = require("../models/product");
 const Payment = require("../models/payment");
-const order = require("../models/order");
+const Customize = require("../models/customize");
 
 exports.getOrderStats = async (req, res, next) => {
   try {
     const stats = await Order.aggregate([
+      // 1️⃣ Join with Payment collection
+
+      // 3️⃣ Group all stats
       {
         $group: {
-          _id: null, // group all documents together
-
-          // total number of orders
+          _id: null,
           totalOrders: { $sum: 1 },
-
-          // count of completed orders
-          completedOrders: {
-            $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] },
-          },
-
-          // count of pending orders
+          paidOrders: { $sum: { $cond: [{ $eq: ["$status", "paid"] }, 1, 0] } },
           pendingOrders: {
             $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] },
           },
-
-          // total revenue from completed orders
-          totalRevenue: {
-            $sum: {
-              $cond: [{ $eq: ["$status", "completed"] }, "$totalAmount", 0],
-            },
+          cancelledOrders: {
+            $sum: { $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0] },
           },
         },
       },
     ]);
 
-    const data = stats[0];
-    delete data._id;
+    const totalRevenues = await Payment.aggregate([
+      {
+        $match: { status: "paid" },
+      },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: "$amount" },
+          totalPayments: { $sum: 1 },
+        },
+      },
+    ]);
 
+    const data = stats[0];
+    data.totalRevenue = totalRevenues[0]?.totalRevenue;
+    delete data._id;
     // return single object instead of array
     res.json({
       message: "successfully fetched",
@@ -63,61 +65,104 @@ exports.addOrder = async (req, res, next) => {
       throw err;
     }
 
-    let { customer, item, notes = null } = req.body;
+    let { item, customer, shippingAddress } = req.body;
+    const file = req.file;
 
-    const customerDoc = await Customer.findOne({
-      email: customer?.email,
-      name: customer?.name,
-    });
-
-    if (customerDoc) {
-      customer = customerDoc;
+    function getFormattedDate() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}${month}${day}`;
     }
 
-    if (!customerDoc) {
-      customer = await Customer.create(customer);
-    }
-
-    // item
-    const productDoc = await Product.findById(item?.productId);
-    item.totalPrice = item.quantity * item.variant.price;
-    item.mainImage = productDoc.mainImage.imageUrl;
-
-    // orderID for user
-    const today = new Date();
-    const datePart = today.toISOString().slice(0, 10).replace(/-/g, "");
     const totalOrders = await Order.countDocuments();
 
-    const orderId = `ORD-${datePart}-${totalOrders + 1}`;
+    const orderId = `ORD-${getFormattedDate()}-${totalOrders + 1}`;
 
-    const orderDoc = await Order.create({
+    const customize = await Customize.findOne();
+
+    function calculateTotal(customizeDoc, selections) {
+      let total = 0;
+
+      // 🧁 Size
+      const sizeObj = customizeDoc.sizes.find(
+        (s) => s.size.toLowerCase() === selections.size.toLowerCase()
+      );
+      if (!sizeObj) {
+        throw new Error(`Invalid size: "${selections.size}" not found`);
+      }
+      total += sizeObj.price;
+
+      // 🍫 Flavor
+      const flavorObj = customizeDoc.flavors.find(
+        (f) => f.flavor.toLowerCase() === selections.flavor.toLowerCase()
+      );
+      if (!flavorObj) {
+        throw new Error(`Invalid flavor: "${selections.flavor}" not found`);
+      }
+      total += flavorObj.price;
+
+      // 🎨 Decoration
+      const decoObj = customizeDoc.decorations.find(
+        (d) =>
+          d.decoration.toLowerCase() === selections.decoration.toLowerCase()
+      );
+      if (!decoObj) {
+        throw new Error(
+          `Invalid decoration: "${selections.decoration}" not found`
+        );
+      }
+      total += decoObj.price;
+
+      // 🍰 Preference
+      const prefObj = customizeDoc.preferences.find(
+        (p) =>
+          p.preference.toLowerCase() === selections.preference.toLowerCase()
+      );
+      if (!prefObj) {
+        throw new Error(
+          `Invalid preference: "${selections.preference}" not found`
+        );
+      }
+      total += prefObj.price;
+
+      return total;
+    }
+
+    const totalAmount = calculateTotal(customize, item);
+
+    if (totalAmount != item.totalPrice) {
+      throw new Error("Total amount is incorrect");
+    }
+
+    if (file) {
+      const customizeImgage = {
+        imageUrl: file.path,
+        publicId: file.filename,
+      };
+      item.customizeImg = customizeImgage;
+    }
+
+    const order = await Order.create({
       orderId,
-      customerId: customer._id,
       item,
-      totalAmount: item.totalPrice,
-      discount: productDoc.discount,
-      finalAmount:
-        productDoc.discount && productDoc.discount > 0
-          ? item.totalPrice - (item.totalPrice * productDoc.discount) / 100
-          : item.totalPrice,
-      notes,
+      customer,
+      shippingAddress,
     });
 
-    const paymentDoc = await Payment.create({
-      customerId: customer._id,
-      orderId: orderDoc._id,
-      amount: orderDoc.finalAmount,
+    const payment = await Payment.create({
+      orderId: order._id,
+      amount: totalAmount,
     });
 
-    orderDoc.paymentId = paymentDoc._id;
-    await orderDoc.save();
+    order.paymentId = payment._id;
 
-    customer.orders.push(orderDoc._id);
-    await Customer.create(customer);
+    await order.save();
 
     res.status(201).json({
       message: "order created successfully",
-      orderId: orderDoc._id,
+      orderId: order._id,
     });
   } catch (error) {
     next(error);
@@ -127,9 +172,7 @@ exports.addOrder = async (req, res, next) => {
 exports.getOrder = async (req, res, next) => {
   try {
     const id = req.params.id;
-
     const orderDoc = await Order.findById(id);
-
     res.json({
       message: "order fetched successfully",
       order: orderDoc,
@@ -144,16 +187,7 @@ exports.getAllOrders = async (req, res, next) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
-
     const orders = await Order.find()
-      .populate({
-        path: "customerId",
-        select: "name email phone shippingAddress",
-      })
-      .populate({
-        path: "item.productId",
-        select: "name flavor ",
-      })
       .populate({
         path: "paymentId",
         select: "status",
@@ -161,9 +195,7 @@ exports.getAllOrders = async (req, res, next) => {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
-
     const totalOrders = await Order.countDocuments();
-
     res.status(200).json({
       success: true,
       totalOrders,
@@ -187,31 +219,24 @@ exports.searchOrders = async (req, res, next) => {
     }
 
     const searchText = query.trim();
-
-    // 🔍 If it looks like an Order ID (starts with ORD or has digits/dashes)
     let filter = {};
+
+    // 🔍 If it looks like an Order ID (starts with ORD)
     if (/^ORD[-\d]+$/i.test(searchText)) {
-      // ✅ Search by orderId
       filter = { orderId: { $regex: searchText, $options: "i" } };
     } else {
-      // ✅ Otherwise, assume it's a customer name
-      const matchedCustomers = await Customer.find({
-        name: { $regex: searchText, $options: "i" },
-      }).select("_id");
-
-      if (!matchedCustomers.length) {
-        return res
-          .status(404)
-          .json({ message: "No matching customers found." });
-      }
-
-      filter = { customerId: { $in: matchedCustomers.map((c) => c._id) } };
+      // 🔍 Otherwise, search in customer name/email/phone
+      filter = {
+        $or: [
+          { "customer.name": { $regex: searchText, $options: "i" } },
+          { "customer.email": { $regex: searchText, $options: "i" } },
+          { "customer.phone": { $regex: searchText, $options: "i" } },
+        ],
+      };
     }
 
     // 🔄 Fetch matching orders
-    const orders = await Order.find(filter)
-      .populate("customerId", "name email phone")
-      .sort({ createdAt: -1 });
+    const orders = await Order.find(filter).sort({ createdAt: -1 });
 
     if (!orders.length) {
       return res.status(404).json({ message: "No orders found." });
@@ -220,6 +245,51 @@ exports.searchOrders = async (req, res, next) => {
     res.status(200).json({
       total: orders.length,
       data: orders,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.updateOrderStatus = async (req, res, next) => {
+  try {
+    const { orderId } = req.params;
+    const { status } = req.body;
+
+    if (!status) {
+      return res.status(400).json({ message: "Status is required" });
+    }
+
+    // ✅ Validate allowed statuses
+    const allowedStatuses = [
+      "pending",
+      "confirmed",
+      "preparing",
+      "out-for-delivery",
+      "delivered",
+      "cancelled",
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: `Invalid status. Allowed: ${allowedStatuses.join(", ")}`,
+      });
+    }
+
+    // 🔄 Update order
+    const updatedOrder = await Order.findOneAndUpdate(
+      { _id: orderId },
+      { status },
+      { new: true }
+    );
+
+    if (!updatedOrder) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    res.status(200).json({
+      message: "Order status updated successfully",
+      data: updatedOrder,
     });
   } catch (error) {
     next(error);

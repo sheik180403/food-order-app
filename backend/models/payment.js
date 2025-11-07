@@ -3,12 +3,6 @@ const Schema = mongoose.Schema;
 
 const paymentSchema = new Schema(
   {
-    customerId: {
-      type: Schema.Types.ObjectId,
-      ref: "Customer",
-      required: true,
-    },
-
     orderId: {
       type: Schema.Types.ObjectId,
       ref: "Order",

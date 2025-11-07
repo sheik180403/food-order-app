@@ -15,17 +15,23 @@ const tabs = [
   "Inventory",
 ];
 
-export default function ProductForm({ handleClose }) {
+export default function ProductForm({ updateProduct, handleClose }) {
   const [activeTab, setActiveTab] = useState("Basic Info");
 
   const renderTab = () => {
     switch (activeTab) {
       case "Basic Info":
-        return <BasicInfoForm />;
+        return (
+          <BasicInfoForm
+            name={updateProduct.name}
+            description={updateProduct.description}
+            category={updateProduct.category}
+          />
+        );
       case "Pricing & Sizes":
-        return <PricingForm />;
+        return <PricingForm variants={updateProduct.variants} />;
       case "Flavors":
-        return <FlavorsForm />;
+        return <FlavorsForm flavor={updateProduct.flavor} />;
       case "Image":
         return <MainImageForm />;
       case "Gallery":

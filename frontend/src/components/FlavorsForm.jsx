@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function FlavorsForm() {
+export default function FlavorsForm({ flavor }) {
   const [flavors, setFlavors] = useState([
     "Chocolate",
     "Vanilla",
@@ -17,7 +17,7 @@ export default function FlavorsForm() {
     "Caramel",
   ]);
 
-  const [selected, setSelected] = useState([]);
+  const [selected, setSelected] = useState(flavor || []);
   console.log(selected);
   const toggleFlavor = (flavor) => {
     setSelected((prev) =>

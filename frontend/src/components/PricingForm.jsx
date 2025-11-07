@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-export default function PricingForm() {
-  const [rows, setRows] = useState([]);
+export default function PricingForm({ variants }) {
+  const [rows, setRows] = useState(variants || []);
   const [form, setForm] = useState({ size: "", price: "", stock: "" });
 
   const handleChange = (e) => {
