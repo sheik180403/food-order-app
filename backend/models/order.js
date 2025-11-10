@@ -55,14 +55,7 @@ const orderSchema = new Schema(
     // 🚚 Order Status
     status: {
       type: String,
-      enum: [
-        "pending",
-        "confirmed",
-        "preparing",
-        "out-for-delivery",
-        "delivered",
-        "cancelled",
-      ],
+      enum: ["pending", "confirmed", "preparing", "delivered", "cancelled"],
       default: "pending",
     },
   },

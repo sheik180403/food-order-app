@@ -13,7 +13,9 @@ exports.getOrderStats = async (req, res, next) => {
         $group: {
           _id: null,
           totalOrders: { $sum: 1 },
-          paidOrders: { $sum: { $cond: [{ $eq: ["$status", "paid"] }, 1, 0] } },
+          deliveredOrders: {
+            $sum: { $cond: [{ $eq: ["$status", "delivered"] }, 1, 0] },
+          },
           pendingOrders: {
             $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] },
           },
@@ -187,7 +189,16 @@ exports.getAllOrders = async (req, res, next) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
-    const orders = await Order.find()
+    const status = req.query.status; // 👈 read status from query
+
+    // 🧾 Build query dynamically
+    const query = {};
+    if (status && status !== "all") {
+      query.status = status;
+    }
+
+    // 🧠 Fetch filtered + paginated orders
+    const orders = await Order.find(query)
       .populate({
         path: "paymentId",
         select: "status",
@@ -195,7 +206,10 @@ exports.getAllOrders = async (req, res, next) => {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
-    const totalOrders = await Order.countDocuments();
+
+    // 🧮 Count filtered total
+    const totalOrders = await Order.countDocuments(query);
+
     res.status(200).json({
       success: true,
       totalOrders,

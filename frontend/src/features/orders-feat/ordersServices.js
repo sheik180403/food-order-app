@@ -13,3 +13,22 @@ export const getOrdersStats = async () => {
     throw error;
   }
 };
+
+export const getAllOrders = async (page, status) => {
+  try {
+    // console.log(page, status);
+    const res = await API.get(`/getAllorders?page=${page}&status=${status}`);
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const searchOrders = async (query) => {
+  try {
+    const res = await API.get(`/searchOrder?query=${query}`);
+    return res.data;
+  } catch (error) {
+    throw error;
+  }
+};
