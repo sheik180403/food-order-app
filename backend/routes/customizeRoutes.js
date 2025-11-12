@@ -16,12 +16,18 @@ router.post(
   CustomizeController.addCustomizeFlavour
 );
 
-router.post("/addPreference", CustomizeController.addCustomizePreference);
+router.post(
+  "/addPreference",
+  upload.single("img"),
+  CustomizeController.addCustomizePreference
+);
 
 router.post(
   "/addDecorations",
   upload.single("img"),
   CustomizeController.addCustomizeDecorations
 );
+
+router.get("/getCustomize", CustomizeController.getAllCustomizes);
 
 module.exports = router;

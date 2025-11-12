@@ -1,13 +1,46 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import OrderUpdate from "../../features/orders-feat/OrderUpdate";
+import axios from "axios";
 
-export default function OrderDetails({ order, onClose }) {
+export default function OrderDetails({ orderid, onClose }) {
+  const [order, setOrder] = useState();
+  const [changeStatus, setStatusChange] = useState();
+
+  console.log(changeStatus);
+
+  // console.log(order.status);
+
+  const fetchOrder = async () => {
+    try {
+      const res = await axios.get(
+        `http://localhost:5000/api/orders/getOrder/${orderid}`
+      );
+      // console.log(res.data);
+
+      setOrder(res.data.order);
+      // setStatusChange(res.data.status);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+  useEffect(() => {
+    fetchOrder();
+  }, [orderid]);
+
+  useEffect(() => {
+    if (order?.status) {
+      setStatusChange(order.status);
+    }
+  }, [order]);
+
   const statusOptions = [
-    "Pending",
-    "Confirmed",
-    "In Progress",
-    "Delivered",
-    "Cancelled",
+    "pending",
+    "confirmed",
+    "in Progress",
+    "delivered",
+    "preparing",
+    "out-for-delivery",
+    "cancelled",
   ];
 
   const getStatusColor = (status) => {
@@ -28,8 +61,8 @@ export default function OrderDetails({ order, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl min-h-[90vh] relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl min-h-[90vh] relative animate-fade-in">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -39,105 +72,130 @@ export default function OrderDetails({ order, onClose }) {
         </button>
 
         {/* Header */}
-        <div className="px-10 pt-8 pb-6 border-b">
-          <h2 className="text-3xl font-semibold text-gray-900">
-            Order Details
-          </h2>
-          <p className="text-sm text-gray-500 mt-1">
-            Order ID: {order?.orderId}
-          </p>
-          <p className="text-sm text-gray-500">
-            Created: {new Date(order?.createdAt).toLocaleString()}
-          </p>
+        <div className="px-8 pt-8 pb-5 border-b border-gray-200 bg-gray-50 rounded-t-2xl">
+          <h2 className="text-3xl font-bold text-gray-900">Order Details</h2>
+          <div className="mt-2 space-y-0.5">
+            <p className="text-sm text-gray-600">
+              <span className="font-semibold">Order ID:</span> {order?.orderId}
+            </p>
+            <p className="text-sm text-gray-600">
+              <span className="font-semibold">Created:</span>{" "}
+              {new Date(order?.createdAt).toLocaleString()}
+            </p>
+          </div>
         </div>
 
         {/* Content */}
-        <div className="px-10 py-8 space-y-8 text-gray-800">
+        <div className="px-8 py-8 space-y-8 text-gray-800">
           {/* Customer & Delivery Address */}
-          <div className="grid md:grid-cols-2  gap-8">
-            <div className="space-y-2  p-5 rounded-3xl bg-gray-100">
-              <h3 className="font-medium text-gray-900 text-lg">Customer</h3>
-              <p>
-                <span className="font-semibold">Name:</span>{" "}
-                {order?.customer?.name}
-              </p>
-              <p>
-                <span className="font-semibold">Phone:</span>{" "}
-                {order?.customer?.phone}
-              </p>
-              <p>
-                <span className="font-semibold">Email:</span>{" "}
-                {order?.customer?.email}
-              </p>
-              <p>
-                <span className="font-semibold">Delivery Date:</span>{" "}
-                {order?.customer?.deliveryAt}
-              </p>
-              <p>
-                <span className="font-semibold">Delivery Time:</span>{" "}
-                {order?.customer?.deliveryTime}
-              </p>
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Customer */}
+            <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm">
+              <h3 className="font-semibold text-lg text-gray-900 mb-3 flex items-center gap-2">
+                👤 Customer
+              </h3>
+              <div className="space-y-1.5 text-sm sm:text-base">
+                <p>
+                  <span className="font-medium">Name:</span>{" "}
+                  {order?.customer?.name}
+                </p>
+                <p>
+                  <span className="font-medium">Phone:</span>{" "}
+                  {order?.customer?.phone}
+                </p>
+                <p>
+                  <span className="font-medium">Email:</span>{" "}
+                  {order?.customer?.email}
+                </p>
+                <p>
+                  <span className="font-medium">Delivery Date:</span>{" "}
+                  {order?.customer?.deliveryAt}
+                </p>
+                <p>
+                  <span className="font-medium">Delivery Time:</span>{" "}
+                  {order?.customer?.deliveryTime}
+                </p>
+              </div>
             </div>
 
-            <div className="space-y-2 p-5 rounded-3xl bg-gray-100">
-              <h3 className="font-medium text-gray-900 text-lg">
-                Delivery Address
+            {/* Delivery Address */}
+            <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm">
+              <h3 className="font-semibold text-lg text-gray-900 mb-3 flex items-center gap-2">
+                📍 Delivery Address
               </h3>
-              <p>
-                {order?.shippingAddress?.house},{" "}
-                {order?.shippingAddress?.street}
-              </p>
-              <p>
-                {order?.shippingAddress?.city} -{" "}
-                {order?.shippingAddress?.zipcode}
-              </p>
-              <p>{order?.shippingAddress?.country}</p>
+              <div className="space-y-1.5 text-sm sm:text-base">
+                <p>
+                  {order?.shippingAddress?.house},{" "}
+                  {order?.shippingAddress?.street}
+                </p>
+                <p>
+                  {order?.shippingAddress?.city} -{" "}
+                  {order?.shippingAddress?.zipcode}
+                </p>
+                <p>{order?.shippingAddress?.country}</p>
+              </div>
             </div>
           </div>
 
           {/* Cake & Payment */}
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="space-y-2 p-5 rounded-3xl bg-gray-100">
-              <h3 className="font-medium text-gray-900 text-lg">
-                Cake Details
+            {/* Cake Details */}
+            <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm">
+              <h3 className="font-semibold text-lg text-gray-900 mb-3 flex items-center gap-2">
+                🍰 Cake Details
               </h3>
-              <p>
-                <span className="font-semibold">Size:</span> {order?.item?.size}
-              </p>
-              <p>
-                <span className="font-semibold">Flavor:</span>{" "}
-                {order?.item?.flavor}
-              </p>
-              <p>
-                <span className="font-semibold">Preference:</span>{" "}
-                {order?.item?.preference}
-              </p>
-              <p>
-                <span className="font-semibold">Decoration:</span>{" "}
-                {order?.item?.decoration}
-              </p>
+              <div className="space-y-1.5 text-sm sm:text-base">
+                <p>
+                  <span className="font-medium">Size:</span> {order?.item?.size}
+                </p>
+                <p>
+                  <span className="font-medium">Flavor:</span>{" "}
+                  {order?.item?.flavor}
+                </p>
+                <p>
+                  <span className="font-medium">Preference:</span>{" "}
+                  {order?.item?.preference}
+                </p>
+                <p>
+                  <span className="font-medium">Decoration:</span>{" "}
+                  {order?.item?.decoration}
+                </p>
+              </div>
             </div>
 
-            <div className="space-y-2 p-5 rounded-3xl bg-gray-100">
-              <h3 className="font-medium text-gray-900 text-lg">Payment</h3>
-              <p>
-                <span className="font-semibold">Payment ID:</span>{" "}
-                {order?.paymentId}
-              </p>
-              <p>
-                <span className="font-semibold">Total:</span>{" "}
-                {order?.item?.totalPrice || order?.payment?.total}
-              </p>
+            {/* Payment */}
+            <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm">
+              <h3 className="font-semibold text-lg text-gray-900 mb-3 flex items-center gap-2">
+                💳 Payment Details
+              </h3>
+              <div className="space-y-1.5 text-sm sm:text-base">
+                <p>
+                  <span className="font-medium">Payment ID:</span>{" "}
+                  {order?.paymentId}
+                </p>
+                <p>
+                  <span className="font-medium">Total:</span>{" "}
+                  <span className="text-amber-800 font-bold">
+                    $
+                    {order?.item?.totalPrice?.toFixed(2) ||
+                      order?.payment?.total?.toFixed(2) ||
+                      "0.00"}
+                  </span>
+                </p>
+              </div>
             </div>
           </div>
 
           {/* Status */}
-          <div className="space-y-2">
-            <h3 className="text-lg font-medium text-gray-900">Status</h3>
+
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold text-gray-900">
+              📦 Order Status
+            </h3>
             <select
-              value={order?.status || ""}
-              onChange={(e) => handleStatusChange(e.target.value)}
-              className="px-4 py-2 border rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={changeStatus}
+              onChange={(e) => setStatusChange(e.target.value)}
+              className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-amber-800 focus:outline-none bg-white"
             >
               {statusOptions.map((status) => (
                 <option key={status} value={status}>
@@ -148,7 +206,6 @@ export default function OrderDetails({ order, onClose }) {
           </div>
         </div>
       </div>
-      {/* <OrderUpdate /> */}
     </div>
   );
 }

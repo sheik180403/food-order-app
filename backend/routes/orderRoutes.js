@@ -21,5 +21,10 @@ router.get("/getAllorders", orderController.getAllOrders);
 router.get("/searchOrder", orderController.searchOrders);
 
 router.patch("/updateOrder/:orderId", orderController.updateOrderStatus);
+// router.post(
+//   "/webhook/stripe",
+//   express.raw({ type: "application/json" }), // raw body required by Stripe
+//   orderController.stripeWebhook
+// );
 
 module.exports = router;

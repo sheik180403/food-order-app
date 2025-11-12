@@ -23,7 +23,7 @@ export default function OrderSearch({ orders, query, onSelect, changeQuery }) {
   };
 
   const handleSelect = (order) => {
-    onSelect(order);
+    onSelect(order._id);
     setSuggestions([]);
   };
 

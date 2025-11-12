@@ -111,12 +111,12 @@ const OrdersLists = () => {
     dialogOpen();
   };
 
-  console.log(selected);
+  // console.log(selected);
 
   return (
     <main className="p-6">
       <Dialog ref={dialog}>
-        <OrderDetails order={selected} onClose={dialogClose} />
+        <OrderDetails orderid={selected} onClose={dialogClose} />
       </Dialog>
       <div className="bg-white rounded-xl mt-8 shadow-sm overflow-hidden">
         <div className="flex justify-between p-7">
@@ -209,7 +209,7 @@ const OrdersLists = () => {
               <tbody className="text-gray-700 text-sm">
                 {listData.map((order, i) => (
                   <tr
-                    onClick={() => searchSelect(order)}
+                    onClick={() => searchSelect(order._id)}
                     key={order._id || i}
                     className="border-t hover:bg-gray-50 opacity-0 animate-fade-in"
                     style={{ animationDelay: `${i * 0.05}s` }} // staggered effect
@@ -228,7 +228,7 @@ const OrdersLists = () => {
                           order.status
                         )} px-3 py-1 text-xs rounded-full`}
                       >
-                        {order.status}
+                        {order?.status}
                       </span>
                     </td>
                     <td className="py-3 px-6">${order.item?.totalPrice}</td>

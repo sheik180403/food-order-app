@@ -2,6 +2,8 @@ const { validationResult } = require("express-validator");
 const Order = require("../models/order");
 const Payment = require("../models/payment");
 const Customize = require("../models/customize");
+const Stripe = require("stripe");
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 exports.getOrderStats = async (req, res, next) => {
   try {
@@ -72,68 +74,50 @@ exports.addOrder = async (req, res, next) => {
 
     function getFormattedDate() {
       const date = new Date();
-      const year = date.getFullYear();
+      // const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const day = String(date.getDate()).padStart(2, "0");
-      return `${year}${month}${day}`;
+      return `${month}${day}`;
     }
 
     const totalOrders = await Order.countDocuments();
-
-    const orderId = `ORD-${getFormattedDate()}-${totalOrders + 1}`;
-
+    const orderId = `#ORD-${getFormattedDate()}-${totalOrders + 1}`;
     const customize = await Customize.findOne();
 
     function calculateTotal(customizeDoc, selections) {
       let total = 0;
-
-      // 🧁 Size
       const sizeObj = customizeDoc.sizes.find(
         (s) => s.size.toLowerCase() === selections.size.toLowerCase()
       );
-      if (!sizeObj) {
-        throw new Error(`Invalid size: "${selections.size}" not found`);
-      }
+      if (!sizeObj) throw new Error(`Invalid size: "${selections.size}"`);
       total += sizeObj.price;
 
-      // 🍫 Flavor
       const flavorObj = customizeDoc.flavors.find(
         (f) => f.flavor.toLowerCase() === selections.flavor.toLowerCase()
       );
-      if (!flavorObj) {
-        throw new Error(`Invalid flavor: "${selections.flavor}" not found`);
-      }
+      if (!flavorObj) throw new Error(`Invalid flavor: "${selections.flavor}"`);
       total += flavorObj.price;
 
-      // 🎨 Decoration
       const decoObj = customizeDoc.decorations.find(
         (d) =>
           d.decoration.toLowerCase() === selections.decoration.toLowerCase()
       );
-      if (!decoObj) {
-        throw new Error(
-          `Invalid decoration: "${selections.decoration}" not found`
-        );
-      }
+      if (!decoObj)
+        throw new Error(`Invalid decoration: "${selections.decoration}"`);
       total += decoObj.price;
 
-      // 🍰 Preference
       const prefObj = customizeDoc.preferences.find(
         (p) =>
           p.preference.toLowerCase() === selections.preference.toLowerCase()
       );
-      if (!prefObj) {
-        throw new Error(
-          `Invalid preference: "${selections.preference}" not found`
-        );
-      }
+      if (!prefObj)
+        throw new Error(`Invalid preference: "${selections.preference}"`);
       total += prefObj.price;
 
       return total;
     }
 
     const totalAmount = calculateTotal(customize, item);
-
     if (totalAmount != item.totalPrice) {
       throw new Error("Total amount is incorrect");
     }
@@ -146,25 +130,52 @@ exports.addOrder = async (req, res, next) => {
       item.customizeImg = customizeImgage;
     }
 
+    // ✅ Create Order & Payment in DB
     const order = await Order.create({
       orderId,
       item,
       customer,
       shippingAddress,
     });
-
     const payment = await Payment.create({
       orderId: order._id,
       amount: totalAmount,
     });
-
     order.paymentId = payment._id;
-
     await order.save();
+
+    // ✅ Create Stripe Checkout Session
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      mode: "payment",
+      line_items: [
+        {
+          price_data: {
+            currency: "usd", // or "inr" if India
+            product_data: {
+              name: `${item.size} Cake - ${item.flavor}`,
+              description: `${item.decoration}, ${item.preference}`,
+            },
+            unit_amount: totalAmount * 100, // Stripe expects amount in cents
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: `${
+        process.env.BASE_URL
+      }/confirm?orderNumber=${encodeURIComponent(
+        order.orderId
+      )}&deliveryTime=${order.customer.deliveryAt.toLocaleDateString()}&totalPaid=${
+        payment.amount
+      }`,
+      cancel_url: `${process.env.BASE_URL}/cancel`,
+      metadata: { paymentId: payment._id.toString() },
+    });
 
     res.status(201).json({
       message: "order created successfully",
       orderId: order._id,
+      url: session.url, // frontend will redirect to this URL
     });
   } catch (error) {
     next(error);
@@ -308,4 +319,53 @@ exports.updateOrderStatus = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+exports.stripeWebhook = async (req, res) => {
+  const sig = req.headers["stripe-signature"];
+  let event;
+
+  try {
+    event = stripe.webhooks.constructEvent(
+      req.body, // raw body, not parsed JSON
+      sig,
+      process.env.STRIPE_WEBHOOK_SECRET
+    );
+  } catch (err) {
+    console.error("❌ Webhook signature verification failed:", err.message);
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  // ✅ Handle successful payment
+  if (event.type === "checkout.session.completed") {
+    const session = event.data.object;
+    const paymentId = session.metadata.paymentId; // 👈 you used this in your metadata
+    console.log("✅ Checkout completed for paymentId:", paymentId);
+
+    try {
+      // Find the Payment document first
+      const payment = await Payment.findById(paymentId);
+
+      if (payment) {
+        payment.status = "paid";
+        await payment.save();
+
+        // Optionally update the related Order
+        if (payment.orderId) {
+          const order = await Order.findById(payment.orderId);
+          if (order) {
+            order.status = "paid";
+            await order.save();
+          }
+        }
+      } else {
+        console.warn("⚠️ Payment not found for ID:", paymentId);
+      }
+    } catch (err) {
+      console.error("❌ Error updating order/payment:", err);
+    }
+  }
+
+  // Stripe expects a 200 response immediately
+  res.json({ received: true });
 };

@@ -37,7 +37,7 @@ exports.addCustomizeSizes = async (req, res, next) => {
 
 exports.addCustomizeFlavour = async (req, res, next) => {
   try {
-    const { flavor, price } = req.body;
+    const { flavor, price, description } = req.body;
     const file = req.file;
 
     let customizeDoc = await Customize.findOne();
@@ -53,6 +53,7 @@ exports.addCustomizeFlavour = async (req, res, next) => {
 
     customizeDoc.flavors.push({
       flavor,
+      description,
       price,
       img: {
         imageUrl: file.path,
@@ -71,7 +72,8 @@ exports.addCustomizeFlavour = async (req, res, next) => {
 
 exports.addCustomizePreference = async (req, res, next) => {
   try {
-    const { preference, price } = req.body;
+    const { preference, price, description } = req.body;
+    const file = req.file;
 
     let customizeDoc = await Customize.findOne();
 
@@ -86,7 +88,12 @@ exports.addCustomizePreference = async (req, res, next) => {
 
     customizeDoc.preferences.push({
       preference,
+      description,
       price,
+      img: {
+        imageUrl: file.path,
+        publicId: file.filename,
+      },
     });
 
     await customizeDoc.save();
@@ -100,7 +107,7 @@ exports.addCustomizePreference = async (req, res, next) => {
 
 exports.addCustomizeDecorations = async (req, res, next) => {
   try {
-    const { decoration, price } = req.body;
+    const { decoration, price, description } = req.body;
     const file = req.file;
 
     let customizeDoc = await Customize.findOne();
@@ -116,6 +123,7 @@ exports.addCustomizeDecorations = async (req, res, next) => {
 
     customizeDoc.decorations.push({
       decoration,
+      description,
       price,
       img: {
         imageUrl: file.path,
@@ -129,5 +137,22 @@ exports.addCustomizeDecorations = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+exports.getAllCustomizes = async (req, res, next) => {
+  try {
+    const customizes = await Customize.find(); // fetch all documents
+
+    if (!customizes || customizes.length === 0) {
+      return res.status(404).json({ message: "No customize data found" });
+    }
+
+    res.status(200).json({
+      customizes, // returns an array of all documents
+    });
+  } catch (error) {
+    console.error("Error fetching customizes:", error);
+    res.status(500).json({ message: "Server error" });
   }
 };
