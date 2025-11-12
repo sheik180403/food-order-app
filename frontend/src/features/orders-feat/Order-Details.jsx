@@ -2,19 +2,38 @@ import { useEffect, useState } from "react";
 import OrderUpdate from "../../features/orders-feat/OrderUpdate";
 import axios from "axios";
 
-export default function OrderDetails({ orderid, onClose }) {
+const BASE_URL = import.meta.env.VITE_BACKEND_URL;
+
+export default function OrderDetails({ orderid, reload, onClose }) {
   const [order, setOrder] = useState();
   const [changeStatus, setStatusChange] = useState();
 
-  console.log(changeStatus);
+  // console.log(changeStatus, order?.status);
 
   // console.log(order.status);
 
+  const updateStatus = async () => {
+    try {
+      const res = await axios.patch(
+        `${BASE_URL}orders/updateOrder/${order._id}`,
+        { status: changeStatus }
+      );
+
+      setOrder(res.data.data);
+    } catch (error) {}
+  };
+
+  useEffect(() => {
+    if (order?.status != changeStatus) {
+      updateStatus();
+      reload();
+      // console.log("update");
+    }
+  }, [changeStatus]);
+
   const fetchOrder = async () => {
     try {
-      const res = await axios.get(
-        `http://localhost:5000/api/orders/getOrder/${orderid}`
-      );
+      const res = await axios.get(`${BASE_URL}orders/getOrder/${orderid}`);
       // console.log(res.data);
 
       setOrder(res.data.order);
@@ -66,7 +85,18 @@ export default function OrderDetails({ orderid, onClose }) {
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full font-bold text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition"
+          className="
+    absolute top-4 right-4 cursor-pointer
+    flex items-center justify-center
+    h-7 w-7
+    rounded-full
+    bg-red-600
+    text-white
+    font-light
+    hover:text-gray-800
+    
+    transition
+  "
         >
           ✕
         </button>
@@ -195,10 +225,10 @@ export default function OrderDetails({ orderid, onClose }) {
             <select
               value={changeStatus}
               onChange={(e) => setStatusChange(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-amber-800 focus:outline-none bg-white"
+              className="px-4 py-2 cursor-pointer border min-w-[200px] border-gray-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-amber-800 focus:outline-none bg-white"
             >
               {statusOptions.map((status) => (
-                <option key={status} value={status}>
+                <option key={status} value={status} className="cursor-pointer">
                   {status}
                 </option>
               ))}

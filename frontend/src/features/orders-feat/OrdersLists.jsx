@@ -5,7 +5,7 @@ import { Skeleton } from "../../components/ui/skeleton";
 import OrderSearch from "./OrderSerach";
 import Dialog from "../../components/Dialog";
 import OrderDetails from "./Order-Details";
-const OrdersLists = () => {
+const OrdersLists = ({ PageReload }) => {
   const [list, setList] = useState({
     currentPage: 1,
     totalPages: 0,
@@ -20,6 +20,7 @@ const OrdersLists = () => {
   const [query, setQuery] = useState("");
   const [searchData, setSearchData] = useState([]);
   const [selected, setSelected] = useState({});
+  const [reload, setReload] = useState(false);
 
   const tabs = [
     "All",
@@ -55,6 +56,11 @@ const OrdersLists = () => {
     }
   };
 
+  const reRenderTrigger = () => {
+    PageReload((prev) => !prev);
+    setReload((prev) => !prev);
+  };
+
   const searchOrder = async (search) => {
     try {
       const res = await searchOrders(search);
@@ -68,7 +74,7 @@ const OrdersLists = () => {
 
   useEffect(() => {
     fetchData(list.currentPage, status);
-  }, [status, list.currentPage]);
+  }, [status, list.currentPage, reload]);
 
   // 🧭 Change Page
   const handlePageChange = (newPage) => {
@@ -116,7 +122,11 @@ const OrdersLists = () => {
   return (
     <main className="p-6">
       <Dialog ref={dialog}>
-        <OrderDetails orderid={selected} onClose={dialogClose} />
+        <OrderDetails
+          reload={reRenderTrigger}
+          orderid={selected}
+          onClose={dialogClose}
+        />
       </Dialog>
       <div className="bg-white rounded-xl mt-8 shadow-sm overflow-hidden">
         <div className="flex justify-between p-7">
@@ -131,7 +141,7 @@ const OrdersLists = () => {
           />
         </div>
         {/* Filter Tabs */}
-        <div className="flex flex-wrap gap-3 px-6 py-4 border-b items-center">
+        <div className="flex flex-wrap gap-3 px-6 py-4 border-b  items-center">
           {tabs.map((tab, i) => {
             const normalized = tab.toLowerCase();
 
@@ -147,7 +157,7 @@ const OrdersLists = () => {
                   setStatus(newStatus);
                   setList((prev) => ({ ...prev, currentPage: 1 }));
                 }}
-                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors duration-200 ${
+                className={`px-4 cursor-pointer py-1.5 rounded-md text-sm font-medium transition-colors duration-200 ${
                   isActive
                     ? "bg-[#7B3F00] text-white"
                     : "text-gray-600 border hover:bg-gray-100"
