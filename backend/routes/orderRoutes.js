@@ -4,8 +4,9 @@ const router = express.Router();
 const orderController = require("../controller/orderController");
 const { createOrderValidation } = require("../validations/orderValidations");
 const upload = require("../middleware/cloudinaryStorage");
+const { adminAuth } = require("../middleware/auth");
 
-router.get("/stats", orderController.getOrderStats);
+router.get("/stats", adminAuth, orderController.getOrderStats);
 
 router.post(
   "/addOrder",
@@ -14,13 +15,19 @@ router.post(
   orderController.addOrder
 );
 
-router.get("/getOrder/:id", orderController.getOrder);
+router.get("/trackOrder/:id", orderController.trackOrder);
 
-router.get("/getAllorders", orderController.getAllOrders);
+router.get("/getOrder/:id", adminAuth, orderController.getOrder);
 
-router.get("/searchOrder", orderController.searchOrders);
+router.get("/getAllorders", adminAuth, orderController.getAllOrders);
 
-router.patch("/updateOrder/:orderId", orderController.updateOrderStatus);
+router.get("/searchOrder", adminAuth, orderController.searchOrders);
+
+router.patch(
+  "/updateOrder/:orderId",
+  adminAuth,
+  orderController.updateOrderStatus
+);
 // router.post(
 //   "/webhook/stripe",
 //   express.raw({ type: "application/json" }), // raw body required by Stripe

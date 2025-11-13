@@ -59,7 +59,7 @@ export function OrdersSummary({ reload }) {
           />
           <StatBox
             label={stats[4]?.label}
-            value={"$" + stats[4]?.value}
+            value={stats[4] && "$" + stats[4]?.value}
             icon={<MdOutlineAttachMoney className="text-green-500" size={20} />}
             color={"bg-blue-400"}
           />

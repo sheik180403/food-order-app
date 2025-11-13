@@ -16,10 +16,12 @@ export default function OrderDetails({ orderid, reload, onClose }) {
     try {
       const res = await axios.patch(
         `${BASE_URL}orders/updateOrder/${order._id}`,
-        { status: changeStatus }
+        { status: changeStatus },
+        { withCredentials: true }
       );
 
       setOrder(res.data.data);
+      onClose();
     } catch (error) {}
   };
 
@@ -33,7 +35,9 @@ export default function OrderDetails({ orderid, reload, onClose }) {
 
   const fetchOrder = async () => {
     try {
-      const res = await axios.get(`${BASE_URL}orders/getOrder/${orderid}`);
+      const res = await axios.get(`${BASE_URL}orders/getOrder/${orderid}`, {
+        withCredentials: true,
+      });
       // console.log(res.data);
 
       setOrder(res.data.order);
@@ -53,19 +57,15 @@ export default function OrderDetails({ orderid, reload, onClose }) {
   }, [order]);
 
   const statusOptions = [
-    "pending",
-    "confirmed",
-    "in Progress",
-    "delivered",
+    "in-progress",
     "preparing",
     "out-for-delivery",
+    "delivered",
     "cancelled",
   ];
 
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
-      case "pending":
-        return "bg-yellow-100 text-yellow-700";
       case "confirmed":
         return "bg-blue-100 text-blue-700";
       case "in progress":

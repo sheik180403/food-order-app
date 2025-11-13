@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import LoginPage from "./pages/auth-page/LoginPage";
-import { isLoggedIn } from "./utils/loader";
+import { isLoggedIn, protectedAdminRoutes } from "./utils/loader";
 import AdminLayout from "./layouts/AdminLayout";
 import AdminPanel from "./pages/admin-page/AdminPanel";
 import CustomerLayout from "./layouts/CustomerLayout";
@@ -32,7 +32,7 @@ function App() {
     },
     {
       path: "/admin",
-      // loader: protectedAdminRoutes,
+      loader: protectedAdminRoutes,
       element: <AdminLayout />,
       children: [
         {

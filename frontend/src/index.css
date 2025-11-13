@@ -2,12 +2,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-.pacifico {
+.pacifico-regular {
   font-family: "Pacifico", cursive;
   font-weight: 400;
   font-style: normal;
 }
-
 @custom-variant dark (&:is(.dark *));
 body {
   font-family: "inter", sans-serif;
@@ -19,6 +18,9 @@ body {
 body {
   font-family: "Inter", sans-serif;
   background: #fefcf8;
+}
+button {
+  cursor: pointer;
 }
 .cake-card {
   transition: all 0.3s ease;

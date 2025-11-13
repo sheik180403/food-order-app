@@ -3,14 +3,12 @@ const Order = require("../models/order");
 const Payment = require("../models/payment");
 const Customize = require("../models/customize");
 const Stripe = require("stripe");
+const { sendEmail } = require("../config/mailer");
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 exports.getOrderStats = async (req, res, next) => {
   try {
     const stats = await Order.aggregate([
-      // 1️⃣ Join with Payment collection
-
-      // 3️⃣ Group all stats
       {
         $group: {
           _id: null,
@@ -18,8 +16,8 @@ exports.getOrderStats = async (req, res, next) => {
           deliveredOrders: {
             $sum: { $cond: [{ $eq: ["$status", "delivered"] }, 1, 0] },
           },
-          pendingOrders: {
-            $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] },
+          inProgressOrders: {
+            $sum: { $cond: [{ $eq: ["$status", "in-progress"] }, 1, 0] },
           },
           cancelledOrders: {
             $sum: { $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0] },
@@ -29,9 +27,7 @@ exports.getOrderStats = async (req, res, next) => {
     ]);
 
     const totalRevenues = await Payment.aggregate([
-      {
-        $match: { status: "paid" },
-      },
+      { $match: { status: "paid" } },
       {
         $group: {
           _id: null,
@@ -41,10 +37,19 @@ exports.getOrderStats = async (req, res, next) => {
       },
     ]);
 
-    const data = stats[0];
-    data.totalRevenue = totalRevenues[0]?.totalRevenue;
+    // ✅ Safely extract both
+    const data = stats[0] || {
+      totalOrders: 0,
+      deliveredOrders: 0,
+      inProgressOrders: 0,
+      cancelledOrders: 0,
+    };
+
+    data.totalRevenue = totalRevenues[0]?.totalRevenue || 0;
+    data.totalPayments = totalRevenues[0]?.totalPayments || 0;
+
     delete data._id;
-    // return single object instead of array
+
     res.json({
       message: "successfully fetched",
       data,
@@ -81,7 +86,7 @@ exports.addOrder = async (req, res, next) => {
     }
 
     const totalOrders = await Order.countDocuments();
-    const orderId = `#ORD-${getFormattedDate()}-${totalOrders + 1}`;
+    const orderId = `ORD-${getFormattedDate()}-${totalOrders + 1}`;
     const customize = await Customize.findOne();
 
     function calculateTotal(customizeDoc, selections) {
@@ -169,13 +174,41 @@ exports.addOrder = async (req, res, next) => {
         payment.amount
       }`,
       cancel_url: `${process.env.BASE_URL}/cancel`,
-      metadata: { paymentId: payment._id.toString() },
+      metadata: {
+        paymentId: payment._id.toString(),
+        email: order.customer.email,
+        orderId: order._id.toString(),
+      },
     });
 
     res.status(201).json({
       message: "order created successfully",
       orderId: order._id,
       url: session.url, // frontend will redirect to this URL
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.trackOrder = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    let order = await Order.findOne({ orderId: id }).populate("paymentId");
+    if (!order) {
+      throw new Error("Incorrect Order ID");
+      return;
+    }
+
+    order = order?.toObject();
+
+    delete order?.customer?.email;
+    delete order?.customer?.phone;
+
+    res.json({
+      message: "successfully fetched",
+      order,
     });
   } catch (error) {
     next(error);
@@ -287,8 +320,7 @@ exports.updateOrderStatus = async (req, res, next) => {
 
     // ✅ Validate allowed statuses
     const allowedStatuses = [
-      "pending",
-      "confirmed",
+      "in-progress",
       "preparing",
       "out-for-delivery",
       "delivered",
@@ -340,27 +372,100 @@ exports.stripeWebhook = async (req, res) => {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     const paymentId = session.metadata.paymentId; // 👈 you used this in your metadata
+
     console.log("✅ Checkout completed for paymentId:", paymentId);
 
     try {
       // Find the Payment document first
       const payment = await Payment.findById(paymentId);
 
+      if (payment.status === "paid") {
+        console.log("⚠️ Payment already processed for:", paymentId);
+        return res.json({ received: true });
+      }
+
       if (payment) {
         payment.status = "paid";
         await payment.save();
-
-        // Optionally update the related Order
-        if (payment.orderId) {
-          const order = await Order.findById(payment.orderId);
-          if (order) {
-            order.status = "paid";
-            await order.save();
-          }
-        }
       } else {
         console.warn("⚠️ Payment not found for ID:", paymentId);
       }
+
+      const email = session.metadata.email;
+      const orderId = session.metadata.orderId;
+
+      const subject = `[CakeBuilder] Your Sweet Order ${orderId} is On Its Way!`;
+      const html = `<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f7f2ed;">
+
+    <!-- Main Container -->
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f7f2ed;">
+        <tr>
+            <td align="center">
+                <!-- Email Content -->
+                <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; margin: 20px auto; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.12);">
+
+                    <!-- Header -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #d68024 0%, #b5926d 100%); padding: 35px 20px; text-align: center; border-radius: 12px 12px 0 0; font-family: 'Trebuchet MS', sans-serif;">
+                            <h1 style="color: #fff; margin: 0; font-size: 30px; letter-spacing: 1px;">🍰 CakeBuilder</h1>
+                            <p style="color: #fff; margin: 10px 0 0; font-size: 18px; font-weight: normal;">Your Order is Confirmed!</p>
+                        </td>
+                    </tr>
+
+                    <!-- Thank You Section -->
+                    <tr>
+                        <td style="padding: 30px 40px 20px;">
+                            <h2 style="color: #5C3A1B; margin: 0 0 10px; font-size: 22px;">Thank You For Your Order!</h2>
+                            <p style="color: #6B4B2A; margin: 0; line-height: 1.6; font-size: 16px;">We're excited to let you know that we've received your order and are preparing it for you.</p>
+                        </td>
+                    </tr>
+
+                    <!-- Order ID Section -->
+                    <tr>
+                        <td style="padding: 0 40px 20px;">
+                            <div style="background-color: #fdf0e0; border-left: 5px solid #A65C00; padding: 15px 20px; border-radius: 5px;">
+                                <p style="margin: 0; color: #6B4B2A; font-size: 14px;">Your Order ID:</p>
+                                <p style="margin: 5px 0 0; color: #5C3A1B; font-size: 20px; font-weight: bold;">${orderId}</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Order Tracker Section -->
+                    <tr>
+                        <td style="padding: 20px 40px;">
+                            <h3 style="color: #5C3A1B; margin: 0 0 15px; font-size: 18px;">Track Your Order</h3>
+                            <p style="color: #6B4B2A; margin: 0 0 20px; line-height: 1.6; font-size: 16px;">Want to know the status of your order? Use the link below to track its progress in real-time.</p>
+                            <a href="${process.env.BASE_URL}/orderTracker?orderId=${orderId}" style="display: inline-block; background-color: #A65C00; color: #fff; text-decoration: none; padding: 12px 25px; border-radius: 6px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.12);">Track Your Order</a>
+                        </td>
+                    </tr>
+
+                    <!-- Help Section -->
+                    <tr>
+                        <td style="padding: 20px 40px 30px;">
+                            <h3 style="color: #5C3A1B; margin: 0 0 15px; font-size: 18px;">Need Help?</h3>
+                            <p style="color: #6B4B2A; margin: 0 0 10px; line-height: 1.6; font-size: 16px;">Our customer service team is here to help with any questions you may have.</p>
+                            <div style="background-color: #fdf0e0; border: 1px solid #A65C00; padding: 15px; border-radius: 5px; text-align: center;">
+                                <p style="margin: 0; color: #5C3A1B; font-size: 16px; font-weight: bold;">Call Us: <a href="tel:${process.env.contact_number}" style="color: #A65C00; text-decoration: none;">${process.env.contact_number}</a></p>
+                                <p style="margin: 5px 0 0; color: #6B4B2A; font-size: 14px;">Monday - Friday: 9AM - 6PM | Saturday: 10AM - 4PM</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #f7f0e6; padding: 20px 40px; text-align: center; border-radius: 0 0 12px 12px;">
+                            <p style="color: #A1846F; margin: 0; font-size: 14px;">&copy; 2023 CakeBuilder. All rights reserved.</p>
+                            <p style="color: #A1846F; margin: 5px 0 0; font-size: 12px;">123 Sweet Street, Confectionery City, CC 12345</p>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+
+</body>`;
+      await sendEmail(email, subject, html);
     } catch (err) {
       console.error("❌ Error updating order/payment:", err);
     }

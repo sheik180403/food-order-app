@@ -24,11 +24,11 @@ const OrdersLists = ({ PageReload }) => {
 
   const tabs = [
     "All",
-    "Pending",
-    "Confirmed",
+    "In-progress",
     "Preparing",
+    "Out-for-delivery",
     "Delivered",
-    "cancelled",
+    "Cancelled",
   ];
 
   // console.log(status);
@@ -89,10 +89,8 @@ const OrdersLists = ({ PageReload }) => {
   // 🎨 Status Color Helper
   const getStatusColor = (status) => {
     switch (status) {
-      case "pending":
+      case "in-progress":
         return "bg-yellow-100 text-yellow-700";
-      case "confirmed":
-        return "bg-blue-100 text-blue-700";
       case "preparing":
         return "bg-purple-100 text-purple-700";
       case "delivered":
@@ -100,7 +98,7 @@ const OrdersLists = ({ PageReload }) => {
       case "cancelled":
         return "bg-red-100 text-red-700";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-gray-200 text-gray-700";
     }
   };
 
@@ -221,7 +219,7 @@ const OrdersLists = ({ PageReload }) => {
                   <tr
                     onClick={() => searchSelect(order._id)}
                     key={order._id || i}
-                    className="border-t hover:bg-gray-50 opacity-0 animate-fade-in"
+                    className="border-t hover:bg-gray-50 opacity-0 cursor-pointer animate-fade-in"
                     style={{ animationDelay: `${i * 0.05}s` }} // staggered effect
                   >
                     <td className="py-3 px-6 font-mono">{order.orderId}</td>
