@@ -9,20 +9,15 @@ import ConfirmDelete from "../../components/ConfirmDelete";
 import { v4 as uuidv4 } from "uuid";
 import { FcAddImage } from "react-icons/fc";
 
-function CakeSize() {
+function CakeSize({customize}) {
+
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [sizes, setSizes] = useState([]);
   const [buttonLabel, setButtonLabel] = useState("Add New");
   const [imagePreview, setImagePreview] = useState(null);
-  const [sizeInfo, setSizeInfo] = useState({
-    id: uuidv4(),
-    name: "",
-    price: "",
-    servingCapacity: "",
-    sku: "",
-  });
+  const [sizeInfo, setSizeInfo] = useState(customize ||[]);
   const fileInputRef = useRef(null);
 
   const handleInputChange = (e) => {
@@ -34,8 +29,7 @@ function CakeSize() {
     if (
       sizeInfo.name.trim() === "" ||
       sizeInfo.price.trim() === "" ||
-      sizeInfo.servingCapacity.trim() === "" ||
-      sizeInfo.sku.trim() === ""
+      sizeInfo.description.trim() === ""
     ) {
       alert("Please fill in all fields.");
       return;
@@ -45,7 +39,7 @@ function CakeSize() {
       id: uuidv4(),
       name: "",
       price: "",
-      servingCapacity: "",
+      description: "",
       sku: "",
     });
     setIsEditing(false);
@@ -74,7 +68,7 @@ function CakeSize() {
       id: uuidv4(),
       name: "",
       price: "",
-      servingCapacity: "",
+      description: "",
       sku: "",
     });
     setButtonLabel("Add New");
@@ -102,14 +96,18 @@ function CakeSize() {
       <hr className="border border-gray-200" />
 
       <section className="grid grid-cols-3">
-        {sizes.map((size, i) => (
+        {sizeInfo.map((size, i) => (
           <div
-            key={size.id}
+            key={i}
             className="space-y-3 border p-4 rounded-lg bg-white m-3"
           >
+            <div>
+            <div>
+               
+            </div>
             <div className="flex justify-between items-center">
               <div className="flex justify-between items-center gap-3">
-                <h1 className="font-semibold">{size.name}</h1>
+                <h1 className="font-semibold">{size.size}</h1>
                 <p className="font-semibold text-lg text-amber-600">
                   ${size.price}
                 </p>
@@ -124,9 +122,9 @@ function CakeSize() {
               </div>
             </div>
             <div className="text-sm text-gray-500">
-              <p>Serves {size.servingCapacity} people</p>
-              <p>SKU: {size.sku}</p>
+              <p>Serves {size.description} people</p>
             </div>
+          </div>
           </div>
         ))}
       </section>
@@ -183,29 +181,15 @@ function CakeSize() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Serving Capacity
+                Description
               </label>
               <input
                 required
-                value={sizeInfo.servingCapacity}
+                value={sizeInfo.description}
                 onChange={handleInputChange}
-                name="servingCapacity"
+                name="description"
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-200"
                 placeholder="Serves 12-15 people"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                SKU
-              </label>
-              <input
-                required
-                value={sizeInfo.sku}
-                onChange={handleInputChange}
-                name="sku"
-                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                placeholder="Medium"
               />
             </div>
 
@@ -243,10 +227,14 @@ function CakeSize() {
 
               <input
                 ref={fileInputRef}
+                required
+                value={sizeInfo.image}
+                onChange={handleInputChange}
+                name="image"
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => {
+                onClick={(e) => {
                   const file = e.target.files[0];
                   if (file) {
                     setImagePreview(URL.createObjectURL(file));

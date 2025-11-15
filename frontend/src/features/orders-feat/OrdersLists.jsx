@@ -5,7 +5,7 @@ import { Skeleton } from "../../components/ui/skeleton";
 import OrderSearch from "./OrderSerach";
 import Dialog from "../../components/Dialog";
 import OrderDetails from "./Order-Details";
-const OrdersLists = () => {
+const OrdersLists = ({ PageReload }) => {
   const [list, setList] = useState({
     currentPage: 1,
     totalPages: 0,
@@ -20,14 +20,15 @@ const OrdersLists = () => {
   const [query, setQuery] = useState("");
   const [searchData, setSearchData] = useState([]);
   const [selected, setSelected] = useState({});
+  const [reload, setReload] = useState(false);
 
   const tabs = [
     "All",
-    "Pending",
-    "Confirmed",
+    "In-progress",
     "Preparing",
+    "Out-for-delivery",
     "Delivered",
-    "cancelled",
+    "Cancelled",
   ];
 
   // console.log(status);
@@ -55,6 +56,11 @@ const OrdersLists = () => {
     }
   };
 
+  const reRenderTrigger = () => {
+    PageReload((prev) => !prev);
+    setReload((prev) => !prev);
+  };
+
   const searchOrder = async (search) => {
     try {
       const res = await searchOrders(search);
@@ -68,7 +74,7 @@ const OrdersLists = () => {
 
   useEffect(() => {
     fetchData(list.currentPage, status);
-  }, [status, list.currentPage]);
+  }, [status, list.currentPage, reload]);
 
   // 🧭 Change Page
   const handlePageChange = (newPage) => {
@@ -83,10 +89,8 @@ const OrdersLists = () => {
   // 🎨 Status Color Helper
   const getStatusColor = (status) => {
     switch (status) {
-      case "pending":
+      case "in-progress":
         return "bg-yellow-100 text-yellow-700";
-      case "confirmed":
-        return "bg-blue-100 text-blue-700";
       case "preparing":
         return "bg-purple-100 text-purple-700";
       case "delivered":
@@ -94,7 +98,7 @@ const OrdersLists = () => {
       case "cancelled":
         return "bg-red-100 text-red-700";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-gray-200 text-gray-700";
     }
   };
 
@@ -111,12 +115,16 @@ const OrdersLists = () => {
     dialogOpen();
   };
 
-  console.log(selected);
+  // console.log(selected);
 
   return (
     <main className="p-6">
       <Dialog ref={dialog}>
-        <OrderDetails order={selected} onClose={dialogClose} />
+        <OrderDetails
+          reload={reRenderTrigger}
+          orderid={selected}
+          onClose={dialogClose}
+        />
       </Dialog>
       <div className="bg-white rounded-xl mt-8 shadow-sm overflow-hidden">
         <div className="flex justify-between p-7">
@@ -131,7 +139,7 @@ const OrdersLists = () => {
           />
         </div>
         {/* Filter Tabs */}
-        <div className="flex flex-wrap gap-3 px-6 py-4 border-b items-center">
+        <div className="flex flex-wrap gap-3 px-6 py-4 border-b  items-center">
           {tabs.map((tab, i) => {
             const normalized = tab.toLowerCase();
 
@@ -147,7 +155,7 @@ const OrdersLists = () => {
                   setStatus(newStatus);
                   setList((prev) => ({ ...prev, currentPage: 1 }));
                 }}
-                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors duration-200 ${
+                className={`px-4 cursor-pointer py-1.5 rounded-md text-sm font-medium transition-colors duration-200 ${
                   isActive
                     ? "bg-[#7B3F00] text-white"
                     : "text-gray-600 border hover:bg-gray-100"
@@ -209,9 +217,9 @@ const OrdersLists = () => {
               <tbody className="text-gray-700 text-sm">
                 {listData.map((order, i) => (
                   <tr
-                    onClick={() => searchSelect(order)}
+                    onClick={() => searchSelect(order._id)}
                     key={order._id || i}
-                    className="border-t hover:bg-gray-50 opacity-0 animate-fade-in"
+                    className="border-t hover:bg-gray-50 opacity-0 cursor-pointer animate-fade-in"
                     style={{ animationDelay: `${i * 0.05}s` }} // staggered effect
                   >
                     <td className="py-3 px-6 font-mono">{order.orderId}</td>
@@ -228,7 +236,7 @@ const OrdersLists = () => {
                           order.status
                         )} px-3 py-1 text-xs rounded-full`}
                       >
-                        {order.status}
+                        {order?.status}
                       </span>
                     </td>
                     <td className="py-3 px-6">${order.item?.totalPrice}</td>

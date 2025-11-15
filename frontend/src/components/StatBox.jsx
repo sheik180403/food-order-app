@@ -5,8 +5,8 @@ import { Skeleton } from "./ui/skeleton";
 function StatBox({ label, value, icon, color }) {
   function toTitleFormat(text) {
     return text
-      .replace(/([A-Z])/g, " $1") // add space before uppercase
-      .replace(/^./, (str) => str.toUpperCase()); // capitalize first letter
+      ?.replace(/([A-Z])/g, " $1") // add space before uppercase
+      ?.replace(/^./, (str) => str.toUpperCase()); // capitalize first letter
   }
   return (
     <div>

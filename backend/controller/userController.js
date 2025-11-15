@@ -5,7 +5,7 @@ const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
 
 exports.signIn = async (req, res, next) => {
-  console.log(req.body.email);
+  // console.log(req.body.email);
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
@@ -83,7 +83,7 @@ exports.mailVerfication = async (req, res, next) => {
       throw err;
     }
 
-    console.log(otpDoc);
+    // console.log(otpDoc);
 
     // handle if the entered otp is correct
     if (String(otpDoc.otp) == String(otp)) {

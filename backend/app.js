@@ -11,9 +11,16 @@ dotenv.config();
 const userRoutes = require("./routes/userRoutes");
 const customizeRoutes = require("./routes/customizeRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const { stripeWebhook } = require("./controller/orderController");
 
 // cors handle
 app.use(corsMiddleWare);
+
+app.post(
+  "/api/orders/webhook/stripe",
+  express.raw({ type: "application/json" }),
+  stripeWebhook
+);
 
 app.use(express.json());
 

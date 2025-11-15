@@ -1,11 +1,37 @@
-import React, { useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import CakeSize from "../../features/orders-feat/CakeSize";
-import CakeFlavor from "../../features/orders-feat/CakeFlavor";
-import CakeDecoration from "../../features/orders-feat/CakeDecoration"; 
+import axios from "axios";
+const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 function AdminSetting() {
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [customize,setCustomize] = useState();
+
+  useEffect(() => {
+
+    const fetchCustomize = async () => {
+      try {
+      const res=await axios.get(`http://localhost:5000/api/customize/getCustomize`)
+      // console.log("res",res.data);
+      setCustomize(res.data.customizes);
+     } catch (error) {
+      
+     }
+    }
+    fetchCustomize();
+     
+  },[]);
+
+
+
+  if(!customize){ 
+    return null
+  }
+
+  
+
+  // console.log("customize",customize[0]?.sizes);
+
 
   return (
     <div>
@@ -16,9 +42,10 @@ function AdminSetting() {
         </p>
       </header>
       <section className="space-y-4">
-        <CakeSize />
-        <CakeFlavor />
-        <CakeDecoration />
+        <CakeSize customize={customize[0]?.sizes}/>
+        {/* <CakeFlavor />
+        <CakePreference />
+        <CakeDecoration /> */}
       </section>
     </div>
   );

@@ -23,7 +23,7 @@ export default function OrderSearch({ orders, query, onSelect, changeQuery }) {
   };
 
   const handleSelect = (order) => {
-    onSelect(order);
+    onSelect(order._id);
     setSuggestions([]);
   };
 
@@ -56,12 +56,10 @@ export default function OrderSearch({ orders, query, onSelect, changeQuery }) {
   };
 
   const getStatusColor = (status) => {
-    switch (status) {
-      case "pending":
-        return "bg-yellow-100 text-yellow-700";
+    switch (status?.toLowerCase()) {
       case "confirmed":
         return "bg-blue-100 text-blue-700";
-      case "preparing":
+      case "in-progress":
         return "bg-purple-100 text-purple-700";
       case "delivered":
         return "bg-green-100 text-green-700";

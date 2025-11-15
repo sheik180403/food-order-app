@@ -13,7 +13,7 @@ import { FaRegClock } from "react-icons/fa6";
 import { GiCancel } from "react-icons/gi";
 import { MdOutlineAttachMoney } from "react-icons/md";
 
-export function OrdersSummary() {
+export function OrdersSummary({ reload }) {
   const [stats, setStats] = useState([]);
   useEffect(() => {
     const getStats = async () => {
@@ -27,7 +27,7 @@ export function OrdersSummary() {
       } catch (error) {}
     };
     getStats();
-  }, []);
+  }, [reload]);
 
   return (
     <>
@@ -59,7 +59,7 @@ export function OrdersSummary() {
           />
           <StatBox
             label={stats[4]?.label}
-            value={stats[4]?.value}
+            value={stats[4] && "$" + stats[4]?.value}
             icon={<MdOutlineAttachMoney className="text-green-500" size={20} />}
             color={"bg-blue-400"}
           />

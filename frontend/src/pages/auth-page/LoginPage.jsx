@@ -13,7 +13,7 @@ function LoginPage() {
   const email_verification = searchParms.get("email-verification") === "true";
   const userId = searchParms.get("userId");
 
-  console.log(email_verification, userId);
+  // console.log(email_verification, userId);
   return (
     <>
       <div className="bg-gradient-to-br from-amber-50 to-pink-50 min-h-screen  flex items-center justify-center cake-pattern">
