@@ -1,17 +1,165 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Pacifico&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
+.pacifico-regular {
+  font-family: "Pacifico", cursive;
+  font-weight: 400;
+  font-style: normal;
+}
 @custom-variant dark (&:is(.dark *));
 body {
   font-family: "inter", sans-serif;
 }
 
+:where([class^="ri-"])::before {
+  content: "\f3c2";
+}
+body {
+  font-family: "Inter", sans-serif;
+  background: #fefcf8;
+}
+button {
+  cursor: pointer;
+}
+.cake-card {
+  transition: all 0.3s ease;
+  background: rgba(254, 252, 248, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(232, 184, 150, 0.2);
+}
+.cake-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(139, 69, 19, 0.15);
+}
+.cake-card.selected {
+  border: 2px solid #8b4513;
+  background: rgba(139, 69, 19, 0.1);
+}
+.flavor-tile {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  background: rgba(254, 252, 248, 0.9);
+  border: 1px solid rgba(232, 184, 150, 0.2);
+}
+.flavor-tile:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 25px rgba(139, 69, 19, 0.3);
+}
+.flavor-tile.selected {
+  border: 2px solid #8b4513;
+  background: rgba(139, 69, 19, 0.15);
+}
+.decoration-card {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  background: rgba(254, 252, 248, 0.95);
+  border: 1px solid rgba(232, 184, 150, 0.2);
+}
+.decoration-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(139, 69, 19, 0.1);
+}
+.decoration-card.selected {
+  border: 2px solid #8b4513;
+  background: rgba(139, 69, 19, 0.1);
+}
+.upload-area {
+  border: 2px dashed #d4a574;
+  transition: all 0.3s ease;
+}
+.upload-area:hover {
+  border-color: #8b4513;
+  background: rgba(139, 69, 19, 0.05);
+}
+.progress-bar {
+  background: #8b4513;
+}
+.step-indicator {
+  background: #e5e7eb;
+}
+.step-indicator.active {
+  background: #8b4513;
+}
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: #8b4513;
+  animation: confetti-fall 3s linear infinite;
+}
+@keyframes confetti-fall {
+  to {
+    transform: translateY(100vh) rotate(360deg);
+  }
+}
+.success-animation {
+  animation: success-bounce 0.6s ease-out;
+}
+@keyframes success-bounce {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.sidebar {
+  background: rgba(254, 252, 248, 0.98);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(232, 184, 150, 0.3);
+}
+.admin-card {
+  background: rgba(254, 252, 248, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(232, 184, 150, 0.2);
+}
+.order-row:hover {
+  background: rgba(139, 69, 19, 0.08);
+}
+.drawer {
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+}
+.drawer.open {
+  transform: translateX(0);
+}
+.rtl {
+  direction: rtl;
+}
+.rtl .drawer {
+  transform: translateX(-100%);
+}
+.rtl .drawer.open {
+  transform: translateX(0);
+}
+
 /* .cake-pattern {
   background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23f0b7a4' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
 } */
-.Pacifico {
-  font-family: 'Pacifico', cursive;
+
+.font-admin {
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-in-out forwards;
 }
 
 @theme inline {

@@ -1,39 +1,7 @@
-const stats = [
-  {
-    label: "Total Products",
-    value: 247,
-    color: "bg-pink-400",
-    icon: <TbCake  className="size-5"/>,
-    percent: "21",
-  },
-  {
-    label: "Low Stock Items",
-    value: 23,
-    color: "bg-orange-400",
-    icon: <CiNoWaitingSign className="size-5"/>,
-    percent: "21",
-  },
-  {
-    label: "Categories",
-    value: 186,
-    color: "bg-green-400",
-    icon: <GoFileDirectory className="size-5" />,
-    percent: "21",
-  },
-  {
-    label: "Total Revenue",
-    value: "$18,547",
-    color: "bg-blue-400",
-    icon: <FiDollarSign className="size-5" />,
-    percent: "21",
-  },
-];
-
 import { GoFileDirectory } from "react-icons/go";
 import { TbCake } from "react-icons/tb";
 import { FiDollarSign } from "react-icons/fi";
 import { CiNoWaitingSign } from "react-icons/ci";
-
 
 export default function OrdersSummary() {
   return (

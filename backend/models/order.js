@@ -56,14 +56,13 @@ const orderSchema = new Schema(
     status: {
       type: String,
       enum: [
-        "pending",
-        "confirmed",
+        "in-progress",
         "preparing",
         "out-for-delivery",
         "delivered",
         "cancelled",
       ],
-      default: "pending",
+      default: "in-progress",
     },
   },
   { timestamps: true }
