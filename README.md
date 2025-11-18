@@ -52,50 +52,51 @@ Follow these steps to set up both frontend and backend on your local machine.
 
 Create a .env file inside both frontend and backend folders.
 
-Frontend .env:
--- VITE_BACKEND_URL=(backend-url)/api/
+#Frontend .env
 
-Backend .env:
+VITE_BACKEND_URL=(backend-url)/api/
 
-# MongoDB connection string (local or Atlas)
+#Backend .env
+
+**MongoDB connection string (local or Atlas)**
 
 MONGO_URL=
 
-# Server port (default: 5000)
+**Server port (default: 5000)**
 
 PORT=
 
-# JWT secret for signing authentication tokens
+**JWT secret for signing authentication tokens**
 
 JWT_SECRETE_KEY=
 
-# Cloudinary credentials for image uploads
+**Cloudinary credentials for image uploads**
 
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 
-# Stripe secret key for payment processing
+**Stripe secret key for payment processing**
 
 STRIPE_SECRET_KEY=
 
-# Stripe webhook secret for verifying webhook signatures
+**Stripe webhook secret for verifying webhook signatures**
 
 STRIPE_WEBHOOK_SECRET=
 
-# Base URL of your frontend (e.g., https://yourdomain.com)
+**Base URL of your frontend (e.g., https://yourdomain.com)**
 
 BASE_URL=
 
-# SendGrid API key for sending transactional emails (OTP, order updates, etc.)
+**SendGrid API key for sending transactional emails (OTP, order updates, etc.)**
 
 SENDGRID_API_KEY=
 
-# The email address that sends outgoing emails
+**The email address that sends outgoing emails**
 
 FROM_EMAIL=
 
-# Mobile number used for support, order contact, or OTP delivery (if needed)
+**Mobile number used for support, order contact, or OTP delivery (if needed)**
 
 CONTACT_NUMBER=
 
