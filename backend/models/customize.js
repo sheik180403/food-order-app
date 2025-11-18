@@ -12,7 +12,7 @@ const sizeSchema = new Schema(
       publicId: { type: String, required: true }, // used to delete or update on Cloudinary
     },
   },
-  { _id: false }
+  
 );
 
 // 🍫 Flavors
@@ -26,7 +26,6 @@ const flavorSchema = new Schema(
       publicId: { type: String, required: true }, // used to delete or update on Cloudinary
     },
   },
-  { _id: false }
 );
 
 // 🍰 Preferences (like eggless / extra cream)
@@ -54,7 +53,6 @@ const decorationSchema = new Schema(
       publicId: { type: String, required: true }, // used to delete or update on Cloudinary
     },
   },
-  { _id: false }
 );
 
 // 🎂 Main Customize Schema

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import BasicDatePicker from "../../components/BasicDatePicker";
+// import BasicDatePicker from "../../components/BasicDatePicker";
 
 const CakeOrderReview = ({
   onBack,
@@ -145,11 +145,11 @@ const CakeOrderReview = ({
                 {/* <label className="block text-sm sm:text-base font-medium text-gray-700 mb-1 sm:mb-2">
                   Delivery Date
                 </label> */}
-                <BasicDatePicker
+                {/* <BasicDatePicker
                   deliveryDate={deliveryDate}
                   setDeliveryDate={setDeliveryDate}
                   errors={errors}
-                />
+                /> */}
                 {errors.deliveryDate && (
                   <p className="text-red-500 text-xs sm:text-sm mt-1">
                     {errors.deliveryDate}
