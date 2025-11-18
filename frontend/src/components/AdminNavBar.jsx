@@ -31,16 +31,16 @@ function AdminNavbar() {
       </h1>
       <div className="flex gap-5">
         <div
-          className={` flex flex-col items-center justify-center transition-all
+          className={` flex flex-col items-center 
         ${isArabic ? "bg-amber-50" : "bg-white"} 
         `}
         >
-          <div className="flex items-center gap-3">
+          <div className={`flex  items-center gap-3`}>
             <span className="text-amber-700 font-semibold text-lg">
-              {"English"}
+              {direction == "ltr" ? "English" : "عربي"}
             </span>
 
-            <label className="relative inline-flex items-center cursor-pointer">
+            <label className="relative inline-flex  items-center cursor-pointer">
               <input
                 type="checkbox"
                 checked={direction === "rtl"}
@@ -70,7 +70,7 @@ function AdminNavbar() {
               ></span>
             </label>
             <span className="text-amber-700 font-semibold text-lg">
-              {"عربي"}
+              {direction == "ltr" ? "عربي" : "English"}
             </span>
           </div>
         </div>

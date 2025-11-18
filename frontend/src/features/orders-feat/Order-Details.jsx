@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import OrderUpdate from "../../features/orders-feat/OrderUpdate";
 import axios from "axios";
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 export default function OrderDetails({ orderid, reload, onClose }) {
   const [order, setOrder] = useState();
   const [changeStatus, setStatusChange] = useState();
+  const direction = useSelector((state) => state.direction.direction);
+  const { t, i18n } = useTranslation();
 
   // console.log(changeStatus, order?.status);
 
@@ -80,36 +84,42 @@ export default function OrderDetails({ orderid, reload, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overflow-y-auto">
+    <div
+      className={`fixed inset-0 ${direction} z-50 flex items-center justify-center bg-black/40 p-4 overflow-y-auto`}
+    >
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl min-h-[90vh] relative animate-fade-in">
         {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="
-    absolute top-4 right-4 cursor-pointer
-    flex items-center justify-center
-    h-7 w-7
-    rounded-full
-    bg-red-600
-    text-white
-    font-light
-    hover:text-gray-800
-    
-    transition
-  "
-        >
-          ✕
-        </button>
+        {direction === "ltr" && (
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 cursor-pointer flex items-center justify-center h-7 w-7 rounded-full bg-red-600 text-white font-light hover:text-gray-800 transition"
+          >
+            ✕
+          </button>
+        )}
+
+        {direction === "rtl" && (
+          <button
+            onClick={onClose}
+            className="absolute top-4 left-4 cursor-pointer flex items-center justify-center h-7 w-7 rounded-full bg-red-600 text-white font-light hover:text-gray-800 transition"
+          >
+            ✕
+          </button>
+        )}
 
         {/* Header */}
         <div className="px-8 pt-8 pb-5 border-b border-gray-200 bg-gray-50 rounded-t-2xl">
-          <h2 className="text-3xl font-bold text-gray-900">Order Details</h2>
+          <h2 className="text-3xl font-bold text-gray-900">
+            {t("Order_Details")}
+          </h2>
+
           <div className="mt-2 space-y-0.5">
             <p className="text-sm text-gray-600">
-              <span className="font-semibold">Order ID:</span> {order?.orderId}
+              <span className="font-semibold">{t("Order_ID")}:</span>{" "}
+              {order?.orderId}
             </p>
             <p className="text-sm text-gray-600">
-              <span className="font-semibold">Created:</span>{" "}
+              <span className="font-semibold">{t("Created")}:</span>{" "}
               {new Date(order?.createdAt).toLocaleString()}
             </p>
           </div>
@@ -117,32 +127,33 @@ export default function OrderDetails({ orderid, reload, onClose }) {
 
         {/* Content */}
         <div className="px-8 py-8 space-y-8 text-gray-800">
-          {/* Customer & Delivery Address */}
+          {/* Customer + Delivery Address */}
           <div className="grid md:grid-cols-2 gap-8">
             {/* Customer */}
             <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm">
               <h3 className="font-semibold text-lg text-gray-900 mb-3 flex items-center gap-2">
-                👤 Customer
+                👤 {t("Customer")}
               </h3>
+
               <div className="space-y-1.5 text-sm sm:text-base">
                 <p>
-                  <span className="font-medium">Name:</span>{" "}
+                  <span className="font-medium">{t("Name")}:</span>{" "}
                   {order?.customer?.name}
                 </p>
                 <p>
-                  <span className="font-medium">Phone:</span>{" "}
+                  <span className="font-medium">{t("Phone")}:</span>{" "}
                   {order?.customer?.phone}
                 </p>
                 <p>
-                  <span className="font-medium">Email:</span>{" "}
+                  <span className="font-medium">{t("Email")}:</span>{" "}
                   {order?.customer?.email}
                 </p>
                 <p>
-                  <span className="font-medium">Delivery Date:</span>{" "}
+                  <span className="font-medium">{t("Delivery_Date")}:</span>{" "}
                   {order?.customer?.deliveryAt}
                 </p>
                 <p>
-                  <span className="font-medium">Delivery Time:</span>{" "}
+                  <span className="font-medium">{t("Delivery_Time")}:</span>{" "}
                   {order?.customer?.deliveryTime}
                 </p>
               </div>
@@ -151,8 +162,9 @@ export default function OrderDetails({ orderid, reload, onClose }) {
             {/* Delivery Address */}
             <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm">
               <h3 className="font-semibold text-lg text-gray-900 mb-3 flex items-center gap-2">
-                📍 Delivery Address
+                📍 {t("Delivery_Address")}
               </h3>
+
               <div className="space-y-1.5 text-sm sm:text-base">
                 <p>
                   {order?.shippingAddress?.house},{" "}
@@ -167,27 +179,29 @@ export default function OrderDetails({ orderid, reload, onClose }) {
             </div>
           </div>
 
-          {/* Cake & Payment */}
+          {/* Cake + Payment */}
           <div className="grid md:grid-cols-2 gap-8">
             {/* Cake Details */}
             <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm">
               <h3 className="font-semibold text-lg text-gray-900 mb-3 flex items-center gap-2">
-                🍰 Cake Details
+                🍰 {t("Cake_Details")}
               </h3>
+
               <div className="space-y-1.5 text-sm sm:text-base">
                 <p>
-                  <span className="font-medium">Size:</span> {order?.item?.size}
+                  <span className="font-medium">{t("Size")}:</span>{" "}
+                  {order?.item?.size}
                 </p>
                 <p>
-                  <span className="font-medium">Flavor:</span>{" "}
+                  <span className="font-medium">{t("Flavor")}:</span>{" "}
                   {order?.item?.flavor}
                 </p>
                 <p>
-                  <span className="font-medium">Preference:</span>{" "}
+                  <span className="font-medium">{t("Preference")}:</span>{" "}
                   {order?.item?.preference}
                 </p>
                 <p>
-                  <span className="font-medium">Decoration:</span>{" "}
+                  <span className="font-medium">{t("Decoration")}:</span>{" "}
                   {order?.item?.decoration}
                 </p>
               </div>
@@ -196,15 +210,16 @@ export default function OrderDetails({ orderid, reload, onClose }) {
             {/* Payment */}
             <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm">
               <h3 className="font-semibold text-lg text-gray-900 mb-3 flex items-center gap-2">
-                💳 Payment Details
+                💳 {t("Payment_Details")}
               </h3>
+
               <div className="space-y-1.5 text-sm sm:text-base">
                 <p>
-                  <span className="font-medium">Payment ID:</span>{" "}
+                  <span className="font-medium">{t("Payment_ID")}:</span>{" "}
                   {order?.paymentId}
                 </p>
                 <p>
-                  <span className="font-medium">Total:</span>{" "}
+                  <span className="font-medium">{t("Total")}:</span>{" "}
                   <span className="text-amber-800 font-bold">
                     $
                     {order?.item?.totalPrice?.toFixed(2) ||
@@ -217,11 +232,11 @@ export default function OrderDetails({ orderid, reload, onClose }) {
           </div>
 
           {/* Status */}
-
           <div className="space-y-3">
             <h3 className="text-lg font-semibold text-gray-900">
-              📦 Order Status
+              📦 {t("Order_Status")}
             </h3>
+
             <select
               value={changeStatus}
               onChange={(e) => setStatusChange(e.target.value)}
@@ -229,7 +244,7 @@ export default function OrderDetails({ orderid, reload, onClose }) {
             >
               {statusOptions.map((status) => (
                 <option key={status} value={status} className="cursor-pointer">
-                  {status}
+                  {t(status)}
                 </option>
               ))}
             </select>

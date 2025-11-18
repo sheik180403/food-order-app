@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function OrderSearch({ orders, query, onSelect, changeQuery }) {
   const [suggestions, setSuggestions] = useState(orders);
   const [currentSearch, setCurretSearch] = useState("");
   const searchRef = useRef(null);
+  const { t, i18n } = useTranslation();
 
   const handleChange = (e) => {
     const value = e.target.value;
@@ -40,19 +42,20 @@ export default function OrderSearch({ orders, query, onSelect, changeQuery }) {
 
   const inputFocus = () => {
     // console.log(currentSearch);
-    changeQuery(currentSearch);
-    if (currentSearch.trim() === "") {
-      setSuggestions([]);
-    } else {
-      const filtered = orders.filter(
-        (order) =>
-          order.orderId.toLowerCase().includes(currentSearch.toLowerCase()) ||
-          order.customer?.name
-            ?.toLowerCase()
-            .includes(currentSearch.toLowerCase())
-      );
-      setSuggestions(filtered.slice(0, 5)); // show only top 5 results
-    }
+    changeQuery("");
+    // changeQuery(currentSearch);
+    // if (currentSearch.trim() === "") {
+    //   setSuggestions([]);
+    // } else {
+    //   const filtered = orders.filter(
+    //     (order) =>
+    //       order.orderId.toLowerCase().includes(currentSearch.toLowerCase()) ||
+    //       order.customer?.name
+    //         ?.toLowerCase()
+    //         .includes(currentSearch.toLowerCase())
+    //   );
+    //   setSuggestions(filtered.slice(0, 5)); // show only top 5 results
+    // }
   };
 
   const getStatusColor = (status) => {
@@ -74,7 +77,7 @@ export default function OrderSearch({ orders, query, onSelect, changeQuery }) {
     <div className="relative w-full sm:w-[500px]" ref={searchRef}>
       <input
         type="text"
-        placeholder="Search orders..."
+        placeholder={t("search_placeholder")}
         value={query}
         onChange={handleChange}
         onFocus={inputFocus}
