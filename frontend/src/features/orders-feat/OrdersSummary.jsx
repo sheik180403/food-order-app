@@ -12,9 +12,11 @@ import { FiSettings } from "react-icons/fi";
 import { FaRegClock } from "react-icons/fa6";
 import { GiCancel } from "react-icons/gi";
 import { MdOutlineAttachMoney } from "react-icons/md";
+import { useTranslation } from "react-i18next";
 
 export function OrdersSummary({ reload }) {
   const [stats, setStats] = useState([]);
+  const { t, i18n } = useTranslation();
   useEffect(() => {
     const getStats = async () => {
       try {
@@ -34,31 +36,31 @@ export function OrdersSummary({ reload }) {
       <div className="max-w-full mx-auto">
         <div className="grid  md:grid-cols-5">
           <StatBox
-            label={stats[0]?.label}
+            label={t("Total_Orders")}
             value={stats[0]?.value}
             color={"bg-pink-400"}
             icon={<SlGraph color="brown" size={24} />}
           />
           <StatBox
-            label={stats[1]?.label}
+            label={t("Delivered_Orders")}
             value={stats[1]?.value}
             color={"bg-green-400"}
             icon={<BsBoxSeam className="" size={20} />}
           />
           <StatBox
-            label={stats[2]?.label}
+            label={t("In_Progress_Orders")}
             value={stats[2]?.value}
             color={"bg-[#FB923C]"}
             icon={<FaRegClock className="text-yellow-500" size={20} />}
           />
           <StatBox
-            label={stats[3]?.label}
+            label={t("Cancelled_Orders")}
             value={stats[3]?.value}
             icon={<GiCancel className="text-red-600" size={20} />}
             color={"bg-blue-400"}
           />
           <StatBox
-            label={stats[4]?.label}
+            label={t("Total_Revenue")}
             value={stats[4] && "$" + stats[4]?.value}
             icon={<MdOutlineAttachMoney className="text-green-500" size={20} />}
             color={"bg-blue-400"}

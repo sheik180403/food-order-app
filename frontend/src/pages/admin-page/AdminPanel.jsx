@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { BsBoxSeam } from "react-icons/bs";
 import { FiSettings } from "react-icons/fi";
 import OrdersHome from "../orders-page/OrdersHome";
+import { useTranslation } from "react-i18next";
 import AdminSetting from "../admin-settting/AdminSetting";
+
 
 export default function AdminPanel() {
   const [current, setCurrent] = useState("Orders");
+
+  const { t, i18n } = useTranslation();
 
   const onChange = (field) => {
     setCurrent(field);
@@ -15,8 +19,8 @@ export default function AdminPanel() {
     <>
       <div className="max-w-[1400px] mx-auto">
         <header className="mx-auto mt-10 flex flex-col">
-          <h1 className="text-[1.5rem] font-bold">Admin Dashboard</h1>
-          <p className="text-gray-600 mb-6">Order Management</p>
+          <h1 className="text-[1.5rem] font-bold">{t("admin_heading")}</h1>
+          <p className="text-gray-600 mb-6">{t("Order_management")}</p>
 
           <nav className="flex gap-5 border-b-[1.5px] border-gray-300 mb-8">
             <div
@@ -33,7 +37,7 @@ export default function AdminPanel() {
                   current == "Orders" ? "text-[#8b4513]" : "text-gray-600"
                 }  transition`}
               >
-                Orders
+                {t("Orders")}
               </button>
             </div>
 
@@ -51,7 +55,7 @@ export default function AdminPanel() {
                   current == "Settings" ? "text-[#8b4513]" : "text-gray-600"
                 }  transition`}
               >
-                Settings
+                {t("Settings")}
               </button>
             </div>
           </nav>
