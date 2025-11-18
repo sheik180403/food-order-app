@@ -4,6 +4,7 @@ const Payment = require("../models/payment");
 const Customize = require("../models/customize");
 const Stripe = require("stripe");
 const { sendEmail } = require("../config/mailer");
+const order = require("../models/order");
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 exports.getOrderStats = async (req, res, next) => {
@@ -177,7 +178,7 @@ exports.addOrder = async (req, res, next) => {
       metadata: {
         paymentId: payment._id.toString(),
         email: order.customer.email,
-        orderId: order._id.toString(),
+        orderId: order.orderId.toString(),
       },
     });
 
@@ -344,6 +345,127 @@ exports.updateOrderStatus = async (req, res, next) => {
       return res.status(404).json({ message: "Order not found" });
     }
 
+    const html = `
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f7f2ed;">
+
+    <!-- Main Container -->
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f7f2ed;">
+        <tr>
+            <td align="center">
+
+                <!-- Email Content -->
+                <table width="600" cellpadding="0" cellspacing="0" border="0" style="
+                    background-color: #ffffff;
+                    margin: 20px auto;
+                    border-radius: 12px;
+                    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+                ">
+
+                    <!-- Header -->
+                    <tr>
+                        <td style="
+                            background: linear-gradient(135deg, #d68024 0%, #b5926d 100%);
+                            padding: 35px 20px;
+                            text-align: center;
+                            border-radius: 12px 12px 0 0;
+                        ">
+                            <h1 style="color: #fff; margin: 0; font-size: 30px; letter-spacing: 1px;">
+                                CakeBuilder
+                            </h1>
+                            <p style="color: #fff; margin: 10px 0 0; font-size: 18px;">
+                                Order Status Update
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Message -->
+                    <tr>
+                        <td style="padding: 30px 40px 20px;">
+                            <h2 style="color: #5C3A1B; margin: 0 0 10px; font-size: 22px;">
+                                Your Order Status Has Changed
+                            </h2>
+                            <p style="color: #6B4B2A; margin: 0; line-height: 1.6; font-size: 16px;">
+                                We're happy to inform you that the status of your order has been updated.  
+                                You can find the latest details below.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Status Box -->
+                    <tr>
+                        <td style="padding: 0 40px 20px;">
+                            <div style="
+                                background-color: #fdf0e0;
+                                border-left: 5px solid #A65C00;
+                                padding: 20px;
+                                border-radius: 5px;
+                            ">
+                                <p style="margin: 0; color: #6B4B2A; font-size: 14px;">Order ID:</p>
+                                <p style="
+                                    margin: 5px 0 10px;
+                                    color: #5C3A1B;
+                                    font-size: 20px;
+                                    font-weight: bold;
+                                ">${updatedOrder.orderId}</p>
+
+                                <p style="margin: 0; color: #6B4B2A; font-size: 14px;">Current Status:</p>
+                                <p style="
+                                    margin: 5px 0 0;
+                                    color: #A65C00;
+                                    font-size: 22px;
+                                    font-weight: bold;
+                                    text-transform: capitalize;
+                                ">${updatedOrder.status}</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Track Button -->
+                    <tr>
+                        <td style="padding: 20px 40px;">
+                            <a href="${process.env.BASE_URL}/trackOrder?orderId=${updatedOrder.orderId}" style="
+                                display: inline-block;
+                                background-color: #A65C00;
+                                color: #fff;
+                                text-decoration: none;
+                                padding: 12px 25px;
+                                border-radius: 6px;
+                                font-weight: bold;
+                                font-size: 16px;
+                                box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+                            ">
+                                Track Your Order
+                            </a>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="
+                            background-color: #f7f0e6;
+                            padding: 20px 40px;
+                            text-align: center;
+                            border-radius: 0 0 12px 12px;
+                        ">
+                            <p style="color: #A1846F; margin: 0; font-size: 14px;">&copy; 2023 CakeBuilder. All rights reserved.</p>
+                            <p style="color: #A1846F; margin: 5px 0 0; font-size: 12px;">
+                                123 Sweet Street, Confectionery City, CC 12345
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+`;
+    const subject = `[CakeBuilder] Your Order Status Has Been Updated`;
+
+    await sendEmail(updatedOrder.customer.email, subject, html);
+
     res.status(200).json({
       message: "Order status updated successfully",
       data: updatedOrder,
@@ -407,7 +529,7 @@ exports.stripeWebhook = async (req, res) => {
                     <!-- Header -->
                     <tr>
                         <td style="background: linear-gradient(135deg, #d68024 0%, #b5926d 100%); padding: 35px 20px; text-align: center; border-radius: 12px 12px 0 0; font-family: 'Trebuchet MS', sans-serif;">
-                            <h1 style="color: #fff; margin: 0; font-size: 30px; letter-spacing: 1px;">🍰 CakeBuilder</h1>
+                            <h1 style="color: #fff; margin: 0; font-size: 30px; letter-spacing: 1px;">CakeBuilder</h1>
                             <p style="color: #fff; margin: 10px 0 0; font-size: 18px; font-weight: normal;">Your Order is Confirmed!</p>
                         </td>
                     </tr>
@@ -445,7 +567,7 @@ exports.stripeWebhook = async (req, res) => {
                             <h3 style="color: #5C3A1B; margin: 0 0 15px; font-size: 18px;">Need Help?</h3>
                             <p style="color: #6B4B2A; margin: 0 0 10px; line-height: 1.6; font-size: 16px;">Our customer service team is here to help with any questions you may have.</p>
                             <div style="background-color: #fdf0e0; border: 1px solid #A65C00; padding: 15px; border-radius: 5px; text-align: center;">
-                                <p style="margin: 0; color: #5C3A1B; font-size: 16px; font-weight: bold;">Call Us: <a href="tel:${process.env.contact_number}" style="color: #A65C00; text-decoration: none;">${process.env.contact_number}</a></p>
+                                <p style="margin: 0; color: #5C3A1B; font-size: 16px; font-weight: bold;">Call Us: <a href="tel:${process.env.CONTACT_NUMBER}" style="color: #A65C00; text-decoration: none;">${process.env.contact_number}</a></p>
                                 <p style="margin: 5px 0 0; color: #6B4B2A; font-size: 14px;">Monday - Friday: 9AM - 6PM | Saturday: 10AM - 4PM</p>
                             </div>
                         </td>
@@ -465,6 +587,7 @@ exports.stripeWebhook = async (req, res) => {
     </table>
 
 </body>`;
+
       await sendEmail(email, subject, html);
     } catch (err) {
       console.error("❌ Error updating order/payment:", err);

@@ -8,8 +8,8 @@ function CustomerLayout() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Brand */}
-            <h1 className="text-2xl font-Pacifico text-gray-800">
-              Sweet Delights
+            <h1 className="font-bold text-amber-700 pacifico-regular text-2xl">
+              Cake Builder
             </h1>
 
             {/* Right Buttons */}

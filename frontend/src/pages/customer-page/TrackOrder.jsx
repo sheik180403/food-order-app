@@ -5,8 +5,8 @@ import axios from "axios";
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 const steps = [
-  { key: "confirmed", label: "Order Confirmed", icon: Check },
-  { key: "in-progress", label: "In Production", icon: Search },
+  { key: "in-progress", label: "Order Confirmed", icon: Check },
+  { key: "preparing", label: "In Production", icon: Search },
   { key: "ready", label: "Quality Check", icon: Clock },
   { key: "out-for-delivery", label: "Out for Delivery", icon: Truck },
   { key: "delivered", label: "Delivered", icon: Gift },
@@ -24,8 +24,7 @@ const TrackOrder = () => {
   });
 
   const navigate = useNavigate();
-  const fetchOrder = async (e) => {
-    e.preventDefault();
+  const fetchOrder = async () => {
     if (!orderId && !id) {
       return;
     }
@@ -41,6 +40,13 @@ const TrackOrder = () => {
       });
     }
   };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    fetchOrder();
+  };
+
+  // console.log(orderId);
 
   useEffect(() => {
     fetchOrder();
@@ -63,7 +69,7 @@ const TrackOrder = () => {
 
         {/* Form */}
         <form
-          onSubmit={fetchOrder}
+          onSubmit={handleSubmit}
           className="bg-white shadow-md rounded-xl px-6 py-8 w-full max-w-sm border border-[#f3e4d9]"
         >
           <label className="block text-sm font-medium text-gray-700 mb-2">

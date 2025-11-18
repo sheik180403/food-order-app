@@ -67,7 +67,7 @@ export default function OrderConfirmation({ onTrackOrder, onOrderAnother }) {
 
         {/* Buttons */}
         <button
-          onClick={onTrackOrder}
+          onClick={() => navigate(`/trackOrder?orderId=${orderNumber}`)}
           className="w-full bg-orange-700 hover:bg-orange-800 text-white py-3 rounded-lg mb-3 font-medium transition"
         >
           Track Your Order

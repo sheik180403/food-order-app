@@ -3,6 +3,7 @@ const Otp = require("../models/otp");
 const bcrypt = require("bcrypt");
 const { validationResult } = require("express-validator");
 const jwt = require("jsonwebtoken");
+const { sendEmail } = require("../config/mailer");
 
 exports.signIn = async (req, res, next) => {
   // console.log(req.body.email);
@@ -42,6 +43,142 @@ exports.signIn = async (req, res, next) => {
     });
 
     const savedOtp = await otp.save();
+
+    const subject = `[CakeBuilder] Admin Login OTP Verification Required`;
+    const html = `
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f7f2ed;">
+
+    <!-- Main Container -->
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f7f2ed;">
+        <tr>
+            <td align="center">
+
+                <!-- Email Content -->
+                <table width="600" cellpadding="0" cellspacing="0" border="0" style="
+                    background-color: #ffffff;
+                    margin: 20px auto;
+                    border-radius: 12px;
+                    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+                ">
+
+                    <!-- Header -->
+                    <tr>
+                        <td style="
+                            background: linear-gradient(135deg, #d68024 0%, #b5926d 100%);
+                            padding: 35px 20px;
+                            text-align: center;
+                            border-radius: 12px 12px 0 0;
+                            font-family: 'Trebuchet MS', sans-serif;
+                        ">
+                            <h1 style="color: #fff; margin: 0; font-size: 30px; letter-spacing: 1px;">
+                                CakeBuilder
+                            </h1>
+                            <p style="color: #fff; margin: 10px 0 0; font-size: 18px;">
+                                Your OTP Code
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- OTP Message -->
+                    <tr>
+                        <td style="padding: 30px 40px 20px;">
+                            <h2 style="color: #5C3A1B; margin: 0 0 10px; font-size: 22px;">
+                                Verify Your Email
+                            </h2>
+                            <p style="color: #6B4B2A; margin: 0; line-height: 1.6; font-size: 16px;">
+                                Use the OTP code below to complete your verification process.
+                                This code is valid for <strong>5 minutes</strong>.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- OTP Box -->
+                    <tr>
+                        <td style="padding: 0 40px 20px;">
+                            <div style="
+                                background-color: #fdf0e0;
+                                border-left: 5px solid #A65C00;
+                                padding: 20px;
+                                border-radius: 5px;
+                                text-align: center;
+                            ">
+                                <p style="margin: 0; color: #6B4B2A; font-size: 14px;">
+                                    Your OTP Code:
+                                </p>
+                                <p style="
+                                    margin: 10px 0 0;
+                                    color: #5C3A1B;
+                                    font-size: 28px;
+                                    font-weight: bold;
+                                    letter-spacing: 5px;
+                                ">
+                                    ${otp.otp}
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Security Message -->
+                    <tr>
+                        <td style="padding: 20px 40px 10px;">
+                            <p style="color: #6B4B2A; margin: 0; line-height: 1.6; font-size: 14px;">
+                                If you did not request this OTP, please ignore this email or contact our support team immediately.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Contact Section -->
+                    <tr>
+                        <td style="padding: 20px 40px 30px;">
+                            <h3 style="color: #5C3A1B; margin: 0 0 15px; font-size: 18px;">Need Help?</h3>
+
+                            <div style="
+                                background-color: #fdf0e0;
+                                border: 1px solid #A65C00;
+                                padding: 15px;
+                                border-radius: 5px;
+                                text-align: center;
+                            ">
+                                <p style="margin: 0; color: #5C3A1B; font-size: 16px; font-weight: bold;">
+                                    Call Us: 
+                                    <a href="tel:${process.env.CONTACT_NUMBER}" style="color: #A65C00; text-decoration: none;">
+                                        ${process.env.CONTACT_NUMBER}
+                                    </a>
+                                </p>
+                                <p style="margin: 5px 0 0; color: #6B4B2A; font-size: 14px;">
+                                    Monday - Friday: 9AM - 6PM | Saturday: 10AM - 4PM
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="
+                            background-color: #f7f0e6;
+                            padding: 20px 40px;
+                            text-align: center;
+                            border-radius: 0 0 12px 12px;
+                        ">
+                            <p style="color: #A1846F; margin: 0; font-size: 14px;">
+                                &copy; 2023 CakeBuilder. All rights reserved.
+                            </p>
+                            <p style="color: #A1846F; margin: 5px 0 0; font-size: 12px;">
+                                123 Sweet Street, Confectionery City, CC 12345
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+`;
+
+    await sendEmail(email, subject, html);
 
     res.status(201).json({
       message: "success",
