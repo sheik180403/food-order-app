@@ -1,12 +1,12 @@
-const express = require("express");
 const dotenv = require("dotenv");
+dotenv.config();
+const express = require("express");
 const mongoose = require("mongoose");
 const errorhandler = require("./middleware/errorHandler");
 const corsMiddleWare = require("./middleware/cors");
 const cookieParser = require("cookie-parser");
 
 const app = express();
-dotenv.config();
 
 const userRoutes = require("./routes/userRoutes");
 const customizeRoutes = require("./routes/customizeRoutes");

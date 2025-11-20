@@ -1,12 +1,17 @@
 const cors = require("cors");
 
-const corsMiddleWare = cors({
-  origin: [
-    "http://localhost:5173",
-    "http://localhost:5174",
-    "http://localhost:3000",
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+const origins = process.env.CORSURL || ""; // fallback
+const allowedOrigins = origins.split(",").filter(Boolean);
+
+const corsMiddleware = cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   credentials: true,
 });
-module.exports = corsMiddleWare;
+
+module.exports = corsMiddleware;
