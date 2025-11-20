@@ -3,6 +3,8 @@ import { BsBoxSeam } from "react-icons/bs";
 import { FiSettings } from "react-icons/fi";
 import OrdersHome from "../orders-page/OrdersHome";
 import { useTranslation } from "react-i18next";
+import AdminSetting from "../admin-settting/AdminSetting";
+
 
 export default function AdminPanel() {
   const [current, setCurrent] = useState("Orders");
@@ -59,6 +61,7 @@ export default function AdminPanel() {
           </nav>
         </header>
         {current === "Orders" && <OrdersHome />}
+         {current === "Settings" && <AdminSetting />}
       </div>
     </>
   );

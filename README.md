@@ -52,52 +52,33 @@ Follow these steps to set up both frontend and backend on your local machine.
 
 Create a .env file inside both frontend and backend folders.
 
-Frontend .env:
--- VITE_BACKEND_URL=(backend-url)/api/
+# Frontend .env
 
-Backend .env:
+VITE_BACKEND_URL=(backend-url)/api/
 
-# MongoDB connection string (local or Atlas)
+# Backend .env
 
-MONGO_URL=
+MONGO_URL=(MongoDB connection string (local or Atlas))
 
-# Server port (default: 5000)
+PORT=(Server port (default: 5000))
 
-PORT=
+JWT_SECRETE_KEY=(JWT secret for signing authentication tokens)
 
-# JWT secret for signing authentication tokens
-
-JWT_SECRETE_KEY=
-
-# Cloudinary credentials for image uploads
-
-CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_CLOUD_NAME=(Cloudinary credentials for image uploads)
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 
-# Stripe secret key for payment processing
+STRIPE_SECRET_KEY=(Stripe secret key for payment processing)
 
-STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=(Stripe webhook secret for verifying webhook signatures)
 
-# Stripe webhook secret for verifying webhook signatures
+BASE_URL=(Base URL of your frontend (e.g., https://yourdomain.com))
 
-STRIPE_WEBHOOK_SECRET=
+SENDGRID_API_KEY=(SendGrid API key for sending transactional emails (OTP, order updates, etc.))
 
-# Base URL of your frontend (e.g., https://yourdomain.com)
+FROM_EMAIL=(The email address that sends outgoing emails)
 
-BASE_URL=
-
-# SendGrid API key for sending transactional emails (OTP, order updates, etc.)
-
-SENDGRID_API_KEY=
-
-# The email address that sends outgoing emails
-
-FROM_EMAIL=
-
-# Mobile number used for support, order contact, or OTP delivery (if needed)
-
-CONTACT_NUMBER=
+CONTACT_NUMBER=(Mobile number used for support, order contact, or OTP delivery (if needed))
 
 ⭐ Project Features
 
