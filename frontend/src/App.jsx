@@ -16,28 +16,28 @@ function App() {
       children: [
         { index: true, element: <CakeOrderPage /> },
         {
-          path: "/confirm",
+          path: "confirm",
           element: <OrderConfirmation />,
         },
         {
-          path: "/trackOrder",
+          path: "trackOrder",
           element: <TrackOrder />,
         },
-      ],
-    },
-    {
-      path: "/auth",
-      loader: isLoggedIn,
-      element: <LoginPage />,
-    },
-    {
-      path: "/admin",
-      loader: protectedAdminRoutes,
-      element: <AdminLayout />,
-      children: [
         {
-          index: true,
-          element: <AdminPanel />,
+          path: "auth",
+          loader: isLoggedIn,
+          element: <LoginPage />,
+        },
+        {
+          path: "admin",
+          loader: protectedAdminRoutes,
+          element: <AdminLayout />,
+          children: [
+            {
+              index: true,
+              element: <AdminPanel />,
+            },
+          ],
         },
       ],
     },
