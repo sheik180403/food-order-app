@@ -145,11 +145,18 @@ const CakeOrderReview = ({
                 {/* <label className="block text-sm sm:text-base font-medium text-gray-700 mb-1 sm:mb-2">
                   Delivery Date
                 </label> */}
-                <BasicDatePicker
+                {/* <BasicDatePicker
                   deliveryDate={deliveryDate}
                   setDeliveryDate={setDeliveryDate}
                   errors={errors}
+                /> */}
+                <input
+                  className="border-2 p-2 border-gray-400"
+                  type="date"
+                  value={deliveryDate}
+                  onChange={(e) => setDeliveryDate(e.target.value)}
                 />
+
                 {errors.deliveryDate && (
                   <p className="text-red-500 text-xs sm:text-sm mt-1">
                     {errors.deliveryDate}
