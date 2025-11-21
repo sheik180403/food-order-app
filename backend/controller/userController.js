@@ -238,10 +238,11 @@ exports.mailVerfication = async (req, res, next) => {
 
       res.cookie("auth", token, {
         httpOnly: true,
-        secure: false,
+        secure: true,       // required for SAME SITE NONE
+        sameSite: "none",   // cookie will work across frontend + backend
         expires: expiresAt,
-        sameSite: "Lax",
       });
+      
 
       res.status(201).json({
         message: "success",
