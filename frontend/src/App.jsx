@@ -28,16 +28,16 @@ function App() {
           loader: isLoggedIn,
           element: <LoginPage />,
         },
+      ],
+    },
+    {
+      path: "admin",
+      loader: protectedAdminRoutes,
+      element: <AdminLayout />,
+      children: [
         {
-          path: "admin",
-          loader: protectedAdminRoutes,
-          element: <AdminLayout />,
-          children: [
-            {
-              index: true,
-              element: <AdminPanel />,
-            },
-          ],
+          index: true,
+          element: <AdminPanel />,
         },
       ],
     },
