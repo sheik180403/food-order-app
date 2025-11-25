@@ -6,6 +6,7 @@ import FlavorSelector from "../../features/customer-feat/FlavorSelector";
 import PreferenceSelector from "../../features/customer-feat/PreferenceSelector";
 import DecorationSelector from "../../features/customer-feat/DecorationSelector";
 import CakeOrderReview from "../../features/customer-feat/CakeOrderReview";
+import { Skeleton } from "../../components/ui/skeleton";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -13,6 +14,7 @@ export default function CakeOrderPage() {
   const [step, setStep] = useState(1);
 
   const [cakeDetail, setCakeDetails] = useState();
+  const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState({
     size: "",
     flavor: "",
@@ -153,9 +155,13 @@ export default function CakeOrderPage() {
   // console.log(BASE_URL);
   const fetchCakeDetails = async () => {
     try {
+      setLoading(true);
       const res = await axios.get(`${BASE_URL}customize/getCustomize`);
       setCakeDetails(res.data.customizes[0]);
-    } catch (error) {}
+      setLoading(false);
+    } catch (error) {
+    } finally {
+    }
   };
   useEffect(() => {
     fetchCakeDetails();
@@ -165,6 +171,27 @@ export default function CakeOrderPage() {
       <div className="hidden md:block">
         <CheckoutSteps currentStep={step} />
       </div>
+
+      {loading && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-5xl mx-auto px-4 animate-pulse">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="rounded-2xl border-2 border-gray-200 bg-white overflow-hidden"
+            >
+              {/* Skeleton Image */}
+              <div className="w-full h-60 bg-gray-200"></div>
+
+              {/* Skeleton Content */}
+              <div className="p-4 space-y-3">
+                <div className="h-5 bg-gray-200 rounded"></div>
+                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div className="h-6 bg-gray-300 rounded w-1/2"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {step === 1 && (
         <CakeSizeSelector
