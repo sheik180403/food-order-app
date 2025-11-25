@@ -210,7 +210,7 @@ const CakeOrderReview = ({
                 { label: "Phone", name: "phone", placeholder: "9876543210" },
                 { label: "House No.", name: "house", placeholder: "12A" },
                 { label: "Street", name: "street", placeholder: "Main Street" },
-                { label: "City", name: "city", placeholder: "Chennai" },
+                { label: "City", name: "city", placeholder: "Chicago" },
                 { label: "Zip Code", name: "zipCode", placeholder: "600001" },
               ].map((f) => (
                 <div key={f.name}>
